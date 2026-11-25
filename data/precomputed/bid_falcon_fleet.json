@@ -1,0 +1,279 @@
+{
+  "document": "bid_falcon_fleet.pdf",
+  "page_count": 3,
+  "source": "llm",
+  "model": "qwen2.5:7b-instruct",
+  "prompt_version": "extraction/v4",
+  "latency_ms": 36756,
+  "fields": {
+    "supplier_name": {
+      "name": "supplier_name",
+      "label": "Supplier",
+      "raw_value": "Falcon Fleet Services LLC",
+      "value": "Falcon Fleet Services LLC",
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Supplier: Falcon Fleet Services LLC (fictional)",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "bid_reference": {
+      "name": "bid_reference",
+      "label": "Bid reference",
+      "raw_value": "FFS-B-2291",
+      "value": "FFS-B-2291",
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Bid reference: FFS-B-2291",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "covered_bus_count": {
+      "name": "covered_bus_count",
+      "label": "Buses covered",
+      "raw_value": "120 buses",
+      "value": 120,
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Falcon Fleet Services will provide preventive maintenance for all 120 buses at the depot, including the 24 electric buses, in line with clause 2.1.",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "preventive_maintenance": {
+      "name": "preventive_maintenance",
+      "label": "Preventive maintenance",
+      "raw_value": "included",
+      "value": "included",
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Falcon Fleet Services will provide preventive maintenance for all 120 buses at the depot, including the 24 electric buses, in line with clause 2.1.",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "emergency_callouts": {
+      "name": "emergency_callouts",
+      "label": "Emergency call-outs",
+      "raw_value": "excluded",
+      "value": "excluded",
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Emergency call-outs are excluded from this bid. Where required, call-outs can be provided on a time-and-materials basis at AED 1,450 per call-out, invoiced separately.",
+        "citation": "wrong_page",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "spare_parts": {
+      "name": "spare_parts",
+      "label": "Spare parts",
+      "raw_value": "included",
+      "value": "included",
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Spare parts are included for consumables and wear items listed in Annex 1.",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "emergency_response_hours": {
+      "name": "emergency_response_hours",
+      "label": "Emergency response (hours)",
+      "raw_value": null,
+      "value": null,
+      "status": "missing",
+      "evidence": {
+        "page": null,
+        "excerpt": null,
+        "citation": "none",
+        "match_score": null
+      },
+      "flags": [],
+      "note": null
+    },
+    "workmanship_warranty_months": {
+      "name": "workmanship_warranty_months",
+      "label": "Workmanship warranty (months)",
+      "raw_value": "12 months",
+      "value": 12,
+      "status": "found",
+      "evidence": {
+        "page": 2,
+        "excerpt": "We provide a 12-month workmanship warranty and a 6-month warranty on supplied spare parts.",
+        "citation": "wrong_page",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "parts_warranty_months": {
+      "name": "parts_warranty_months",
+      "label": "Parts warranty (months)",
+      "raw_value": "6 months",
+      "value": 6,
+      "status": "found",
+      "evidence": {
+        "page": 2,
+        "excerpt": "We provide a 12-month workmanship warranty and a 6-month warranty on supplied spare parts.",
+        "citation": "wrong_page",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "exclusions": {
+      "name": "exclusions",
+      "label": "Exclusions",
+      "raw_value": "Emergency call-outs are excluded from this bid. Where required, call-outs can be provided on a time-and-materials basis at AED 1,450 per call-out, invoiced separately.",
+      "value": "Emergency call-outs are excluded from this bid. Where required, call-outs can be provided on a time-and-materials basis at AED 1,450 per call-out, invoiced separately.",
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Emergency call-outs are excluded from this bid. Where required, call-outs can be provided on a time-and-materials basis at AED 1,450 per call-out, invoiced separately.",
+        "citation": "wrong_page",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "bid_validity_days": {
+      "name": "bid_validity_days",
+      "label": "Bid validity (days)",
+      "raw_value": "90 days",
+      "value": 90,
+      "status": "found",
+      "evidence": {
+        "page": 2,
+        "excerpt": "Bid validity: This bid is valid for 90 days.",
+        "citation": "approximate",
+        "match_score": 98.8
+      },
+      "flags": [],
+      "note": null
+    },
+    "base_price_aed": {
+      "name": "base_price_aed",
+      "label": "Base price (AED, excl. VAT)",
+      "raw_value": "1,850,000.00",
+      "value": "1850000.00",
+      "status": "unverified",
+      "evidence": {
+        "page": 3,
+        "excerpt": "Preventive maintenance - 120 buses, 12 months 1,420,000.00",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [
+        "value_not_in_excerpt",
+        "excerpt_not_a_subtotal_row"
+      ],
+      "note": null
+    },
+    "vat_rate_percent": {
+      "name": "vat_rate_percent",
+      "label": "VAT rate (%)",
+      "raw_value": "5%",
+      "value": "5",
+      "status": "found",
+      "evidence": {
+        "page": 3,
+        "excerpt": "VAT at 5% 92,500.00",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "vat_amount_aed": {
+      "name": "vat_amount_aed",
+      "label": "VAT (AED)",
+      "raw_value": "92,500.00",
+      "value": "92500.00",
+      "status": "found",
+      "evidence": {
+        "page": 3,
+        "excerpt": "VAT at 5% 92,500.00",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "total_price_aed": {
+      "name": "total_price_aed",
+      "label": "Total (AED, incl. VAT)",
+      "raw_value": "1,942,500.00",
+      "value": "1942500.00",
+      "status": "found",
+      "evidence": {
+        "page": 3,
+        "excerpt": "Total including VAT 1,942,500.00",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    }
+  },
+  "amounts": {
+    "base": {
+      "declared": null,
+      "calculated": null,
+      "reviewer_corrected": null
+    },
+    "vat": {
+      "declared": "92500.00",
+      "calculated": null,
+      "reviewer_corrected": null
+    },
+    "total": {
+      "declared": "1942500.00",
+      "calculated": null,
+      "reviewer_corrected": null
+    }
+  },
+  "issues": [
+    {
+      "code": "AMOUNT_MISSING",
+      "severity": "critical",
+      "message": "Base amount could not be established from the bid.",
+      "field": "base_price_aed",
+      "page": null
+    },
+    {
+      "code": "SCOPE_EXCLUDED",
+      "severity": "critical",
+      "message": "Emergency call-outs is excluded; the bid does not price the full tender scope.",
+      "field": "emergency_callouts",
+      "page": 1
+    },
+    {
+      "code": "UNVERIFIED_VALUE",
+      "severity": "warning",
+      "message": "Base price (AED, excl. VAT): extracted value rejected or unverified (value_not_in_excerpt, excerpt_not_a_subtotal_row).",
+      "field": "base_price_aed",
+      "page": 3
+    }
+  ],
+  "injection_findings": []
+}

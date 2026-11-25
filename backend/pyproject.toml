@@ -1,0 +1,23 @@
+[project]
+name = "fleet-bid-review"
+version = "0.1.0"
+description = "Fleet Bid Review - portfolio prototype (fictional data; not affiliated with Dubai RTA)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "pydantic>=2.8",
+  "pdfplumber>=0.11",
+  "reportlab>=4.2",
+  "rapidfuzz>=3.9",
+  "langchain-core>=0.3",
+  "langchain-ollama>=0.2",
+  "langchain-community>=0.3",
+  "langchain-text-splitters>=0.3",
+  "python-dotenv>=1.0",
+]
+[project.optional-dependencies]
+aws = ["langchain-aws>=0.2"]
+[dependency-groups]
+dev = ["pytest>=8"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

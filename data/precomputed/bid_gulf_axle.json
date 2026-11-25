@@ -1,0 +1,279 @@
+{
+  "document": "bid_gulf_axle.pdf",
+  "page_count": 3,
+  "source": "llm",
+  "model": "qwen2.5:7b-instruct",
+  "prompt_version": "extraction/v4",
+  "latency_ms": 34897,
+  "fields": {
+    "supplier_name": {
+      "name": "supplier_name",
+      "label": "Supplier",
+      "raw_value": "Gulf Axle Technical Services LLC",
+      "value": "Gulf Axle Technical Services LLC",
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Supplier: Gulf Axle Technical Services LLC (fictional)",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "bid_reference": {
+      "name": "bid_reference",
+      "label": "Bid reference",
+      "raw_value": "GATS/0412",
+      "value": "GATS/0412",
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "bid number GATS/0412",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "covered_bus_count": {
+      "name": "covered_bus_count",
+      "label": "Buses covered",
+      "raw_value": "120",
+      "value": 120,
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Gulf Axle Technical Services offers preventive maintenance and emergency call-outs for 120 buses",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "preventive_maintenance": {
+      "name": "preventive_maintenance",
+      "label": "Preventive maintenance",
+      "raw_value": "included",
+      "value": "included",
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Gulf Axle Technical Services offers preventive maintenance and emergency call-outs for 120 buses, with OEM spare parts supplied under the priced schedule.",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "emergency_callouts": {
+      "name": "emergency_callouts",
+      "label": "Emergency call-outs",
+      "raw_value": "included",
+      "value": "included",
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Gulf Axle Technical Services offers preventive maintenance and emergency call-outs for 120 buses, with OEM spare parts supplied under the priced schedule.",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "spare_parts": {
+      "name": "spare_parts",
+      "label": "Spare parts",
+      "raw_value": "included",
+      "value": "included",
+      "status": "found",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Gulf Axle Technical Services offers preventive maintenance and emergency call-outs for 120 buses, with OEM spare parts supplied under the priced schedule.",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "emergency_response_hours": {
+      "name": "emergency_response_hours",
+      "label": "Emergency response (hours)",
+      "raw_value": "3 hours between 22:00 and 06:00, 2 hours at other times",
+      "value": null,
+      "status": "ambiguous",
+      "evidence": {
+        "page": 1,
+        "excerpt": "Emergency response time: attendance within 3 hours of a call-out between 22:00 and 06:00, and within 2 hours at other times.",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [
+        "multiple_response_times",
+        "unparseable_value"
+      ],
+      "note": null
+    },
+    "workmanship_warranty_months": {
+      "name": "workmanship_warranty_months",
+      "label": "Workmanship warranty (months)",
+      "raw_value": "12 months",
+      "value": 12,
+      "status": "found",
+      "evidence": {
+        "page": 2,
+        "excerpt": "Workmanship warranty: 12 months from completion of each service.",
+        "citation": "wrong_page",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "parts_warranty_months": {
+      "name": "parts_warranty_months",
+      "label": "Parts warranty (months)",
+      "raw_value": "12 months",
+      "value": 12,
+      "status": "found",
+      "evidence": {
+        "page": 2,
+        "excerpt": "Spare parts carry the manufacturer's warranty of 12 months.",
+        "citation": "wrong_page",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "exclusions": {
+      "name": "exclusions",
+      "label": "Exclusions",
+      "raw_value": "Damage caused by accidents or vandalism",
+      "value": "Damage caused by accidents or vandalism",
+      "status": "found",
+      "evidence": {
+        "page": 2,
+        "excerpt": "Damage caused by accidents or vandalism is excluded.",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "bid_validity_days": {
+      "name": "bid_validity_days",
+      "label": "Bid validity (days)",
+      "raw_value": "90 days",
+      "value": 90,
+      "status": "found",
+      "evidence": {
+        "page": 2,
+        "excerpt": "Bid validity: Valid for 90 days.",
+        "citation": "approximate",
+        "match_score": 98.9
+      },
+      "flags": [],
+      "note": null
+    },
+    "base_price_aed": {
+      "name": "base_price_aed",
+      "label": "Base price (AED, excl. VAT)",
+      "raw_value": "2,140,000.00",
+      "value": "2140000.00",
+      "status": "found",
+      "evidence": {
+        "page": 3,
+        "excerpt": "Subtotal excluding VAT 2,140,000.00",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "vat_rate_percent": {
+      "name": "vat_rate_percent",
+      "label": "VAT rate (%)",
+      "raw_value": "5%",
+      "value": "5",
+      "status": "found",
+      "evidence": {
+        "page": 3,
+        "excerpt": "VAT at 5%",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "vat_amount_aed": {
+      "name": "vat_amount_aed",
+      "label": "VAT (AED)",
+      "raw_value": "117,000.00",
+      "value": "117000.00",
+      "status": "found",
+      "evidence": {
+        "page": 3,
+        "excerpt": "VAT at 5% 117,000.00",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    },
+    "total_price_aed": {
+      "name": "total_price_aed",
+      "label": "Total (AED, incl. VAT)",
+      "raw_value": "2,257,000.00",
+      "value": "2257000.00",
+      "status": "found",
+      "evidence": {
+        "page": 3,
+        "excerpt": "Total including VAT 2,257,000.00",
+        "citation": "verified",
+        "match_score": 100.0
+      },
+      "flags": [],
+      "note": null
+    }
+  },
+  "amounts": {
+    "base": {
+      "declared": "2140000.00",
+      "calculated": "2140000.00",
+      "reviewer_corrected": null
+    },
+    "vat": {
+      "declared": "117000.00",
+      "calculated": "107000.00",
+      "reviewer_corrected": null
+    },
+    "total": {
+      "declared": "2257000.00",
+      "calculated": "2247000.00",
+      "reviewer_corrected": null
+    }
+  },
+  "issues": [
+    {
+      "code": "VAT_MISMATCH",
+      "severity": "critical",
+      "message": "Declared VAT AED 117,000.00 but 5% of AED 2,140,000.00 is AED 107,000.00 (difference AED 10,000.00).",
+      "field": "vat_amount_aed",
+      "page": null
+    },
+    {
+      "code": "TOTAL_MISMATCH",
+      "severity": "critical",
+      "message": "Declared total AED 2,257,000.00 but base + calculated VAT is AED 2,247,000.00 (difference AED 10,000.00).",
+      "field": "total_price_aed",
+      "page": null
+    },
+    {
+      "code": "RESPONSE_TIME_AMBIGUOUS",
+      "severity": "warning",
+      "message": "Emergency response time is conditional or unclear: '3 hours between 22:00 and 06:00, 2 hours at other times'.",
+      "field": "emergency_response_hours",
+      "page": 1
+    }
+  ],
+  "injection_findings": []
+}
