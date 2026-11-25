@@ -88,7 +88,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
 
   return (
     <aside ref={panel} aria-label="Evidence" data-testid="evidence-drawer"
-      className="flex w-[560px] shrink-0 flex-col border-l border-line bg-white shadow-[-4px_0_12px_rgba(15,27,45,0.06)]">
+      className="glass rise flex w-[560px] shrink-0 flex-col border-l border-line shadow-soft">
       <div className="flex items-center gap-2 border-b border-line px-4 py-2">
         <div className="min-w-0 flex-1">
           <div className="text-xs text-muted">{ext?.fields.supplier_name.effective as string ?? doc?.filename}</div>
@@ -132,18 +132,18 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
               {f.corrected && <Button disabled={busy} onClick={() => { const r = prompt("Reason for reverting to the extracted value?"); if (r) act("revert", { reason: r }); }}>Revert</Button>}
             </div>
             {editing && (
-              <form className="space-y-2 rounded border border-brand/30 bg-brand-soft p-3"
+              <form className="space-y-2 rounded-2xl border border-brand/40 bg-brand-soft p-3"
                 onSubmit={(e) => { e.preventDefault(); act("correct", { value: value.trim() || null, reason }); }}>
                 <label className="block text-xs font-medium">
                   Corrected value {isMoney && "(AED)"} <span className="font-normal text-muted">(leave empty to confirm “not stated”)</span>
                   <input autoFocus value={value} onChange={(e) => setValue(e.target.value)} data-testid="correct-value"
-                    className="mt-1 w-full rounded border border-line bg-white px-2 py-1 tabular"
+                    className="mt-1 w-full rounded-xl border border-line bg-surface-solid px-3 py-1.5 tabular"
                     placeholder={["preventive_maintenance", "emergency_callouts", "spare_parts"].includes(field) ? "included / excluded" : ""} />
                 </label>
                 <label className="block text-xs font-medium">
                   Reason (required, recorded in the audit log)
                   <textarea required value={reason} onChange={(e) => setReason(e.target.value)} rows={2} data-testid="correct-reason"
-                    className="mt-1 w-full rounded border border-line bg-white px-2 py-1" placeholder="e.g. Subtotal row on p.3 reads 1,850,000.00" />
+                    className="mt-1 w-full rounded-xl border border-line bg-surface-solid px-3 py-1.5" placeholder="e.g. Subtotal row on p.3 reads 1,850,000.00" />
                 </label>
                 <div className="flex gap-2">
                   <Button variant="primary" type="submit" disabled={busy || !reason.trim()} data-testid="save-correction">{busy && <Spinner />}Save correction</Button>
@@ -161,11 +161,11 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
                 <Button className="!px-2 !py-0.5" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Previous page">‹</Button>
                 <span className="tabular" data-testid="drawer-page">Page {page} / {ext.page_count}</span>
                 <Button className="!px-2 !py-0.5" disabled={page >= ext.page_count} onClick={() => setPage(page + 1)} aria-label="Next page">›</Button>
-                <a className="ml-1 text-brand underline" href={`${API}/api/documents/${docId}/file#page=${page}`} target="_blank" rel="noreferrer">PDF</a>
+                <a className="ml-1 text-brand hover:underline" href={`${API}/api/documents/${docId}/file#page=${page}`} target="_blank" rel="noreferrer">PDF</a>
               </div>
             </div>
             {f.evidence.excerpt && (
-              <blockquote className={`mb-2 border-l-4 px-3 py-2 text-xs ${f.evidence.citation === "not_found" ? "border-crit bg-crit-soft" : "border-yellow-400 bg-yellow-50"}`}>
+              <blockquote className={`mb-2 rounded-r-xl border-l-4 px-3 py-2 text-xs ${f.evidence.citation === "not_found" ? "border-crit bg-crit-soft" : "border-gold bg-gold/10"}`}>
                 <div className="mb-1 text-[11px] text-muted">
                   Cited excerpt, p.{f.evidence.page} · {CITATION_TEXT[f.evidence.citation]}
                   {f.evidence.match_score != null && f.evidence.citation === "approximate" && ` (${f.evidence.match_score}%)`}
@@ -174,13 +174,13 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
               </blockquote>
             )}
             {!f.evidence.excerpt && <p className="mb-2 text-xs text-muted">No excerpt: the value was not found in the document. Browse the pages to confirm.</p>}
-            <div className="relative overflow-hidden rounded border border-line bg-panel">
+            <div className="relative overflow-hidden rounded-xl border border-line bg-white shadow-soft">
               {!imgLoaded && <div className="absolute inset-0 flex items-center justify-center text-muted"><Spinner /></div>}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={imgSrc} alt={`Page ${page} of ${doc.filename}`}
                 className="block w-full" onLoad={() => setLoadedSrc(imgSrc)} />
               {imgLoaded && boxes.map((b, i) => (
-                <span key={i} data-testid="highlight-box" className="pointer-events-none absolute rounded-sm bg-yellow-300/50 ring-1 ring-yellow-500"
+                <span key={i} data-testid="highlight-box" className="pointer-events-none absolute rounded-sm bg-hl ring-1 ring-gold"
                   style={{ left: `${b.x * 100 - 0.3}%`, top: `${b.y * 100 - 0.2}%`, width: `${b.w * 100 + 0.6}%`, height: `${b.h * 100 + 0.4}%` }} />
               ))}
             </div>

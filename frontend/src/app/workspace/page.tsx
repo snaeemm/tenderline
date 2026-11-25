@@ -96,8 +96,8 @@ function Workspace() {
 
   const tabs: [Tab, string][] = [["compare", "Compare & review"], ["brief", "Brief & export"], ["ask", "Ask the bids"], ["audit", "Audit log"]];
   return (
-    <div className="flex min-h-0 flex-1 flex-col" style={{ height: "calc(100vh - 64px)" }}>
-      <div className="flex items-center gap-3 border-b border-line px-4 py-2">
+    <div className="flex min-h-0 flex-1 flex-col" style={{ height: "calc(100vh - 100px)" }}>
+      <div className="flex items-center gap-3 border-b border-line px-4 py-2.5">
         <Link href="/" className="text-xs text-muted hover:text-ink">← Workspaces</Link>
         <h1 className="truncate font-semibold" data-testid="tender-name">{tender.name}</h1>
         {tender.is_demo ? <Badge t="info">demo</Badge> : null}
@@ -105,13 +105,13 @@ function Workspace() {
         <nav className="ml-auto flex gap-1" role="tablist">
           {tabs.map(([k, label]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} data-testid={`tab-${k}`}
-              className={`rounded px-3 py-1 text-sm ${tab === k ? "bg-ink text-white" : "text-muted hover:bg-panel"}`}>{label}</button>
+              className={`rounded-full border px-3.5 py-1.5 text-sm transition ${tab === k ? "bg-grad border-transparent font-semibold" : "glass border-line text-ink hover:-translate-y-px hover:border-brand/50"}`}>{label}</button>
           ))}
         </nav>
       </div>
       <DocumentsBar tender={tender} llmAvailable={!!health?.llm_available} onChange={load} />
       {err && <div className="px-4 pt-2"><ErrorBox error={err} onRetry={load} /></div>}
-      {toast && <div role="status" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded bg-ink px-4 py-2 text-sm text-white shadow-lg">{toast}</div>}
+      {toast && <div role="status" className="glass fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full border border-brand/40 px-5 py-2 text-sm shadow-soft rise">{toast}</div>}
       <div className="flex min-h-0 flex-1">
         {tab === "compare" && (
           <>

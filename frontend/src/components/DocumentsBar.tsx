@@ -35,11 +35,11 @@ export default function DocumentsBar({ tender, llmAvailable, onChange }:
   }
 
   return (
-    <section aria-label="Documents" className="border-b border-line bg-panel px-4 py-2">
+    <section aria-label="Documents" className="border-b border-line px-4 py-2.5">
       <div className="flex flex-wrap items-stretch gap-2">
         {tender.documents.map((d) => (
           <div key={d.id} data-testid={`doc-${d.filename}`}
-            className="flex min-w-56 flex-col gap-1 rounded border border-line bg-white px-3 py-2 text-xs">
+            className="glass rise flex min-w-56 flex-col gap-1 rounded-2xl border border-line px-3.5 py-2.5 text-xs transition hover:border-gold/50">
             <div className="flex items-center gap-2">
               <Badge t={d.role === "tender" ? "info" : "muted"}>{d.role === "tender" ? "Tender brief" : "Bid"}</Badge>
               <span className="truncate font-medium" title={d.filename}>{d.supplier ?? d.filename}</span>

@@ -12,7 +12,7 @@ export default function ReviewQueue({ items, onSelect, activeKey }:
     return (
       <li key={key + k}>
         <button data-queue-item onClick={() => onSelect(i)}
-          className={`w-full border-l-2 px-3 py-2 text-left hover:bg-panel ${activeKey === `${i.document_id}:${i.field}` ? "bg-brand-soft" : ""} ${i.severity === "critical" ? "border-crit" : i.severity === "warning" ? "border-warn" : "border-line"} ${i.resolved ? "opacity-60" : ""}`}>
+          className={`w-full border-l-2 px-3 py-2.5 text-left transition hover:bg-brand-soft ${activeKey === `${i.document_id}:${i.field}` ? "bg-brand-soft" : ""} ${i.severity === "critical" ? "border-crit" : i.severity === "warning" ? "border-warn" : "border-line"} ${i.resolved ? "opacity-60" : ""}`}>
           <div className="flex items-center gap-1.5 text-[11px] text-muted">
             <Badge t={i.resolved ? "info" : i.severity === "critical" ? "crit" : i.severity === "warning" ? "warn" : "muted"}>
               {i.resolved ? "corrected" : i.severity}
@@ -26,7 +26,7 @@ export default function ReviewQueue({ items, onSelect, activeKey }:
     );
   };
   return (
-    <aside aria-label="Review queue" className="flex w-80 shrink-0 flex-col border-r border-line">
+    <aside aria-label="Review queue" className="glass flex w-80 shrink-0 flex-col border-r border-line">
       <div className="flex items-center justify-between border-b border-line px-3 py-2">
         <h2 className="text-sm font-semibold">Review queue</h2>
         <span className="text-xs text-muted">{open.length} open · <kbd>j</kbd>/<kbd>k</kbd></span>
@@ -35,7 +35,7 @@ export default function ReviewQueue({ items, onSelect, activeKey }:
         {open.map(row)}
         {open.length === 0 && <li className="p-3 text-xs text-ok">No open issues.</li>}
         {info.map(row)}
-        {done.length > 0 && <li className="bg-panel px-3 py-1 text-[11px] uppercase tracking-wide text-muted">Corrected</li>}
+        {done.length > 0 && <li className="px-3 py-1 text-[11px] uppercase tracking-wide text-muted">Corrected</li>}
         {done.map(row)}
       </ul>
     </aside>

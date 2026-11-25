@@ -11,7 +11,7 @@ export type Tone = keyof typeof tone;
 
 export function Badge({ children, t = "muted", title }: { children: ReactNode; t?: Tone; title?: string }) {
   return (
-    <span title={title} className={`inline-flex items-center gap-1 whitespace-nowrap rounded border px-1.5 py-px text-[11px] font-medium ${tone[t]}`}>
+    <span title={title} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-px text-[11px] font-medium ${tone[t]}`}>
       {children}
     </span>
   );
@@ -20,13 +20,13 @@ export function Badge({ children, t = "muted", title }: { children: ReactNode; t
 export function Button({ children, variant = "secondary", className = "", ...p }:
   React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" | "ghost" }) {
   const v = {
-    primary: "bg-brand text-white hover:bg-brand/90 border-brand",
-    secondary: "bg-white text-ink hover:bg-panel border-line",
-    danger: "bg-white text-crit hover:bg-crit-soft border-crit/30",
+    primary: "bg-grad border-transparent font-semibold hover:brightness-110 hover:-translate-y-px",
+    secondary: "glass text-ink border-line hover:border-brand/50 hover:-translate-y-px",
+    danger: "bg-crit-soft text-crit border-crit/40 hover:border-crit",
     ghost: "bg-transparent text-muted hover:text-ink border-transparent",
   }[variant];
   return (
-    <button {...p} className={`inline-flex items-center justify-center gap-1.5 rounded border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${v} ${className}`}>
+    <button {...p} className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${v} ${className}`}>
       {children}
     </button>
   );
@@ -38,7 +38,7 @@ export function Spinner() {
 
 export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex items-start gap-3 rounded border border-crit/30 bg-crit-soft p-3 text-sm text-crit">
+    <div role="alert" className="flex items-start gap-3 rounded-xl border border-crit/40 bg-crit-soft p-3 text-sm text-crit">
       <span className="flex-1">{error}</span>
       {onRetry && <Button onClick={onRetry} variant="danger">Retry</Button>}
     </div>

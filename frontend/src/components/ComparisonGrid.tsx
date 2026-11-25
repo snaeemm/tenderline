@@ -67,7 +67,7 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
     <div className="min-h-0 flex-1 overflow-auto">
       <table ref={ref} role="grid" aria-label="Bid comparison" onKeyDown={onKey} data-testid="comparison-grid"
         className="w-full border-separate border-spacing-0 text-sm">
-        <thead className="sticky top-0 z-10 bg-white">
+        <thead className="sticky top-0 z-10 bg-bg2 shadow-soft">
           <tr>
             <th className="w-56 border-b border-line px-3 py-2 text-left align-bottom text-xs font-normal text-muted">
               Tender: {req.bus_count} buses · ≤{req.emergency_response_hours}h response · ≥{req.min_workmanship_warranty_months}m warranty · VAT {Number(req.vat_rate_percent)}%
@@ -75,7 +75,7 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
             </th>
             {matrix.columns.map((c) => (
               <th key={c.document_id} className="min-w-60 border-b border-l border-line px-3 py-2 text-left align-top font-normal">
-                <div className="font-semibold">{c.supplier}</div>
+                <div className="font-semibold tracking-tight">{c.supplier}</div>
                 <div className="mt-1 flex flex-wrap gap-1">
                   <Badge t={ASSESS_TONE[c.assessment.status]}>{c.assessment.label}</Badge>
                   {c.source !== "llm" && <Badge t="warn" title="Not produced by a live model run in this session">{SOURCE_LABEL[c.source] ?? c.source}</Badge>}
@@ -97,7 +97,7 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
             return [
               header && (
                 <tr key={`g-${row.group}`}>
-                  <th colSpan={nC + 1} className="border-b border-line bg-panel px-3 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">{header}</th>
+                  <th colSpan={nC + 1} className="border-b border-line bg-brand-soft/40 px-3 py-1.5 text-left text-[11px] font-semibold uppercase tracking-[.08em] text-gold">{header}</th>
                 </tr>
               ),
               <tr key={row.field}>
@@ -110,7 +110,7 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
                       aria-selected={active}
                       onClick={() => { setPos({ r, c }); onOpen({ r, c }); }}
                       onFocus={() => !active && setPos({ r, c })}
-                      className={`cursor-pointer border-b border-l border-line px-3 py-2 align-top outline-none hover:bg-panel ${active ? "bg-brand-soft ring-2 ring-inset ring-brand" : ""} ${cell.status === "unverified" && !cell.corrected ? "bg-crit-soft/50" : ""}`}>
+                      className={`cursor-pointer border-b border-l border-line px-3 py-2 align-top outline-none transition hover:bg-brand-soft/60 ${active ? "bg-brand-soft ring-2 ring-inset ring-brand" : ""} ${cell.status === "unverified" && !cell.corrected ? "bg-crit-soft" : ""}`}>
                       <CellView cell={cell} field={row.field} />
                     </td>
                   );
