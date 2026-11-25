@@ -123,12 +123,12 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
   return (
     <aside ref={panel} aria-label="Evidence" data-testid="evidence-drawer"
       className={wide ? "flex min-h-0 min-w-0 flex-1 flex-col" : "slide-in flex w-[480px] shrink-0 flex-col border-l border-line-strong bg-surface shadow-[-20px_0_50px_-20px_rgba(0,0,0,.7)]"}>
-      <div className={wide ? "hidden" : "flex items-center gap-3 px-4 py-2.5 text-white"} style={{ background: color }}>
+      <div className={wide ? "hidden" : "flex items-center gap-3 border-b border-line border-t-2 px-4 py-3"} style={{ borderTopColor: color }}>
         <div className="min-w-0 flex-1">
-          <div className="mono truncate text-[10px] font-bold uppercase tracking-[0.18em] text-white/80">{ext?.fields.supplier_name.effective as string ?? doc?.filename}</div>
-          <h2 className="display truncate text-lg font-extrabold uppercase">{f?.label ?? field}</h2>
+          <div className="mono truncate text-[10px] uppercase tracking-[0.18em] text-muted">{ext?.fields.supplier_name.effective as string ?? doc?.filename}</div>
+          <h2 className="display truncate text-lg font-semibold ">{f?.label ?? field}</h2>
         </div>
-        <button onClick={onClose} aria-label="Close evidence drawer" className="grid h-8 w-8 place-items-center rounded-sm bg-black/20 text-white hover:bg-black/40">✕</button>
+        <button onClick={onClose} aria-label="Close evidence drawer" className="grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-panel hover:text-ink">✕</button>
       </div>
       {err && <div className="p-3"><ErrorBox error={err} /></div>}
       {!doc && !err && <div className="p-4 text-muted"><Spinner /> Loading evidence…</div>}
@@ -138,7 +138,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
           {top}
           <section className={wide ? "space-y-3 px-6 py-5" : "space-y-2 border-b border-line px-4 py-3"}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`display ${wide ? "text-4xl" : "text-3xl"} font-extrabold tabular`} data-testid="drawer-value">
+              <span className={`display ${wide ? "text-4xl" : "text-3xl"} font-semibold tabular`} data-testid="drawer-value">
                 {f.effective != null ? formatValue(field, String(f.effective))
                   : rejected && f.raw_value ? <>{f.raw_value} <span className="text-sm font-normal text-crit">not confirmed</span></>
                   : <span className="text-muted">Not stated</span>}
@@ -146,14 +146,14 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
             </div>
             <p className="text-sm text-muted">
               {f.corrected ? `Corrected by ${f.reviewed_by}. The bid itself says: ${f.raw_value ?? "nothing"}.`
-                : rejected || (wide && f.effective == null) ? "" : STATUS_TEXT[f.status] ?? f.status}
+                : rejected || (wide && f.effective == null) ? "" : `${STATUS_TEXT[f.status] ?? f.status}.`}
               {f.approved ? " Approved for the brief." : ""}
             </p>
             {!f.corrected && f.flags.length > 0 && <p className="text-sm text-crit">{flagText(f.flags)}</p>}
             {f.note && <p className="text-sm text-muted">Note: {f.note}</p>}
-            {!wide && issues.map((i) => <p key={i.code} className={`rounded-sm px-3 py-2 text-sm ${i.severity === "critical" ? "bg-crit-soft text-crit" : "bg-warn-soft text-warn"}`}>{i.message}</p>)}
+            {!wide && issues.map((i) => <p key={i.code} className={`rounded-lg px-3 py-2 text-sm ${i.severity === "critical" ? "bg-crit-soft text-crit" : "bg-warn-soft text-warn"}`}>{i.message}</p>)}
             {amount && (amount.declared || amount.calculated || amount.reviewer_corrected) && (
-              <table className="mono w-full overflow-hidden rounded-sm border border-line bg-panel text-xs [&_td]:px-3 [&_td]:py-1.5">
+              <table className="mono w-full overflow-hidden rounded-lg border border-line bg-panel text-xs [&_td]:px-3 [&_td]:py-1.5">
                 <tbody>
                   <tr><td className="uppercase tracking-wider text-muted">Stated in bid</td><td className="text-right">{aed(amount.declared)}</td></tr>
                   <tr><td className="uppercase tracking-wider text-muted">Our calculation</td><td className="text-right font-bold text-[var(--flap-text)]">{aed(amount.calculated)}</td></tr>
@@ -170,18 +170,18 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
               {f.corrected && <Button disabled={busy} onClick={() => { const r = prompt("Reason for reverting to the extracted value?"); if (r) act("revert", { reason: r }); }}>Revert</Button>}
             </div>
             {editing && (
-              <form className="space-y-2 rounded-sm border border-line bg-panel p-3"
+              <form className="space-y-2 rounded-lg border border-line bg-panel p-3"
                 onSubmit={(e) => { e.preventDefault(); act("correct", { value: value.trim() || null, reason }); }}>
                 <label className="block text-xs font-medium">
                   Corrected value {isMoney && "(AED)"} <span className="font-normal text-muted">(leave empty to confirm “not stated”)</span>
                   <input autoFocus value={value} onChange={(e) => setValue(e.target.value)} data-testid="correct-value"
-                    className="mt-1 w-full rounded-sm border border-line-strong bg-surface px-3 py-1.5 tabular"
+                    className="mt-1 w-full rounded-lg border border-line-strong bg-surface px-3 py-1.5 tabular"
                     placeholder={["preventive_maintenance", "emergency_callouts", "spare_parts"].includes(field) ? "included / excluded" : ""} />
                 </label>
                 <label className="block text-xs font-medium">
                   Reason (required, recorded in the audit log)
                   <textarea required value={reason} onChange={(e) => setReason(e.target.value)} rows={2} data-testid="correct-reason"
-                    className="mt-1 w-full rounded-sm border border-line-strong bg-surface px-3 py-1.5" placeholder="e.g. Subtotal row on p.3 reads 1,850,000.00" />
+                    className="mt-1 w-full rounded-lg border border-line-strong bg-surface px-3 py-1.5" placeholder="e.g. Subtotal row on p.3 reads 1,850,000.00" />
                 </label>
                 <div className="flex gap-2">
                   <Button variant="primary" type="submit" disabled={busy || !reason.trim()} data-testid="save-correction">{busy && <Spinner />}Save correction</Button>
@@ -214,13 +214,13 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
               </blockquote>
             )}
             {!f.evidence.excerpt && <p className="mb-2 text-xs text-muted">No excerpt: the value was not found in the document. Browse the pages to confirm.</p>}
-            <div className="relative overflow-hidden rounded-sm border border-line bg-white shadow-[0_20px_50px_-20px_rgba(0,0,0,.8)] ring-8 ring-[#09090b]">
+            <div className="relative overflow-hidden rounded-lg border border-line bg-white shadow-[0_20px_50px_-20px_rgba(0,0,0,.8)] ring-8 ring-[#09090b]">
               {!imgLoaded && <div className="absolute inset-0 flex items-center justify-center text-muted"><Spinner /></div>}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={imgSrc} alt={`Page ${page} of ${doc.filename}`}
                 className="block w-full" onLoad={() => setLoadedSrc(imgSrc)} />
               {imgLoaded && boxes.map((b, i) => (
-                <span key={i} data-testid="highlight-box" className="pulse-once pointer-events-none absolute rounded-sm bg-[rgba(255,176,0,.35)] shadow-[0_0_12px_rgba(255,176,0,.8)] ring-1 ring-[#ffb000]"
+                <span key={i} data-testid="highlight-box" className="pulse-once pointer-events-none absolute rounded-lg bg-[rgba(255,176,0,.35)] shadow-[0_0_12px_rgba(255,176,0,.8)] ring-1 ring-[#ffb000]"
                   style={{ left: `${b.x * 100 - 0.3}%`, top: `${b.y * 100 - 0.2}%`, width: `${b.w * 100 + 0.6}%`, height: `${b.h * 100 + 0.4}%` }} />
               ))}
             </div>

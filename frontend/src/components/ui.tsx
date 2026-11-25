@@ -28,7 +28,7 @@ export function Button({ children, variant = "secondary", className = "", ...p }
     ghost: "bg-transparent text-muted border-transparent hover:text-ink",
   }[variant];
   return (
-    <button {...p} className={`inline-flex items-center justify-center gap-1.5 rounded-sm border px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${v} ${className}`}>
+    <button {...p} className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${v} ${className}`}>
       {children}
     </button>
   );
@@ -40,7 +40,7 @@ export function Spinner() {
 
 export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-sm border border-crit/30 bg-crit-soft p-3 text-sm text-crit">
+    <div role="alert" className="flex items-start gap-3 rounded-lg border border-crit/30 bg-crit-soft p-3 text-sm text-crit">
       <span className="flex-1">{error}</span>
       {onRetry && <Button onClick={onRetry} variant="danger">Retry</Button>}
     </div>

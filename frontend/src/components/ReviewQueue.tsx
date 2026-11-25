@@ -29,8 +29,8 @@ export default function ReviewQueue({ items, onSelect, activeKey, colorOf }:
   return (
     <aside aria-label="Service alerts" className="flex w-72 shrink-0 flex-col border-r border-line bg-surface">
       <div className="flex items-baseline justify-between border-b border-line px-4 py-3">
-        <h2 className="display text-base font-extrabold uppercase">Service alerts</h2>
-        <span className="mono rounded-sm bg-crit-soft px-1.5 text-xs font-bold text-crit">{open.length}</span>
+        <h2 className="display text-base font-semibold ">Service alerts</h2>
+        <span className="mono rounded-lg bg-crit-soft px-1.5 text-xs font-bold text-crit">{open.length}</span>
       </div>
       <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto" data-testid="review-queue">
         {open.map(row)}

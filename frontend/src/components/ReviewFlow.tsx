@@ -33,7 +33,7 @@ export default function ReviewFlow({ tenderId, items, startAt = 0, onExit, onCha
     <div className="flex min-h-0 flex-1 flex-col bg-surface" data-testid="review-flow">
       <div className="border-b border-line px-6 py-3">
         <div className="flex items-center gap-4">
-          <h2 className="text-xl font-semibold uppercase">Review flagged items</h2>
+          <h2 className="text-xl font-semibold ">Review flagged items</h2>
           <span className="tabular text-sm text-muted">{done ? `${list.length} of ${list.length}` : `${i + 1} of ${list.length}`} · {finished} handled</span>
           <div className="ml-auto flex gap-2">
             <Button onClick={() => go(i - 1)} disabled={i === 0}>← Previous</Button>
@@ -53,7 +53,7 @@ export default function ReviewFlow({ tenderId, items, startAt = 0, onExit, onCha
         <div className="rise grid flex-1 place-items-center p-10 text-center">
           <div>
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-ok text-3xl text-white">✓</div>
-            <h3 className="mt-4 text-3xl font-semibold uppercase">Review pass complete</h3>
+            <h3 className="mt-4 text-3xl font-semibold ">Review pass complete</h3>
             <p className="mt-1 text-muted">{finished} of {list.length} items handled. Skipped items stay in the queue.</p>
             <div className="mt-5 flex justify-center gap-2">
               <Button variant="primary" onClick={onExit}>Back to overview</Button>
@@ -70,7 +70,7 @@ export default function ReviewFlow({ tenderId, items, startAt = 0, onExit, onCha
               <div className={`border-b border-line px-6 py-5 ${item.severity === "critical" ? "bg-crit-soft" : "bg-warn-soft"}`}>
                 <div className="text-xs font-semibold uppercase tracking-wide text-muted">{item.supplier}{item.page ? ` · p.${item.page}` : ""}</div>
                 {(() => { const it = issueOf(item.code); return (
-                  <h3 className={`mt-1 flex items-center gap-2 text-3xl font-semibold uppercase ${item.severity === "critical" ? "text-crit" : "text-warn"}`}>
+                  <h3 className={`mt-1 flex items-center gap-2 text-3xl font-semibold ${item.severity === "critical" ? "text-crit" : "text-warn"}`}>
                     <it.icon size={26} /> {it.title}
                   </h3>); })()}
                 <p className="mt-1 text-sm text-muted">{item.message}</p>

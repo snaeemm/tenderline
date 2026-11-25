@@ -25,8 +25,8 @@ export const ISSUE: Record<string, { title: string; icon: LucideIcon }> = {
 export const issueOf = (code: string) => ISSUE[code] ?? { title: code.replaceAll("_", " ").toLowerCase(), icon: AlertTriangle };
 
 // Supplier "lines", like metro lines.
-const AVATAR = ["#e5322d", "#1fa363", "#d9a520", "#2f80ed", "#a259ff", "#00b8d9"];
-export const LINE_NAMES = ["Red", "Green", "Gold", "Blue", "Violet", "Cyan"];
+const AVATAR = ["#d26a5c", "#5fae8f", "#7b9bd1", "#c9a86a", "#a58bd6", "#5fb4c4"];
+export const LINE_NAMES = ["Coral", "Sage", "Steel", "Gold", "Iris", "Teal"];
 export const avatarColor = (i: number) => AVATAR[i % AVATAR.length];
 export const initials = (name: string) => name.replace(/\b(LLC|Ltd|Services|Technical|Maintenance|Mobility)\b/g, "").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 /** "Desert Line Mobility Maintenance LLC" -> "Desert Line" */

@@ -117,7 +117,7 @@ function Workspace() {
       <div className="border-b border-line bg-surface px-4 pt-3">
         <div className="flex items-baseline gap-3">
           <Link href="/" className="text-sm text-muted hover:text-ink">Workspaces /</Link>
-          <h1 className="truncate text-2xl font-semibold uppercase" data-testid="tender-name">{tender.name}</h1>
+          <h1 className="truncate text-2xl font-semibold " data-testid="tender-name">{tender.name}</h1>
           {precomputed && <span className="shrink-0 rounded-full bg-warn-soft px-2 py-0.5 text-xs font-medium text-warn"
             title="Demo values were extracted earlier and saved, so the demo works offline. Use “Re-read with model” to run the local model again.">Saved demo data</span>}
         </div>
@@ -131,7 +131,7 @@ function Workspace() {
       </div>
       {tab !== "review" && <DocumentsBar tender={tender} llmAvailable={!!health?.llm_available} onChange={load} />}
       {err && <div className="px-4 pt-2"><ErrorBox error={err} onRetry={load} /></div>}
-      {toast && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-sm bg-ink px-4 py-2 text-sm text-bg shadow-lg">{toast}</div>}
+      {toast && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-ink px-4 py-2 text-sm text-bg shadow-lg">{toast}</div>}
       <div className="flex min-h-0 flex-1">
         {tab === "review" && (
           <ReviewFlow tenderId={tender.id} items={activeQueue} startAt={flowStart} refreshKey={rev}

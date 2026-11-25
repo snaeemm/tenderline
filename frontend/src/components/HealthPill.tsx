@@ -17,6 +17,6 @@ export default function HealthPill() {
   if (err) return <span className="flex items-center gap-1.5 text-xs text-crit">{dot("bg-crit")}API offline</span>;
   if (!h) return null;
   return h.llm_available
-    ? <span className="flex items-center gap-1.5 text-xs text-white/70" title={`${h.llm_provider}: ${h.model}`}>{dot("bg-ok")}Local model ready</span>
+    ? <span className="flex items-center gap-1.5 text-xs text-muted" title={`${h.llm_provider}: ${h.model}`}>{dot("bg-ok")}Local model ready</span>
     : <span className="flex items-center gap-1.5 text-xs text-warn" title="Start Ollama with `ollama serve`">{dot("bg-warn")}Model offline: manual review only</span>;
 }

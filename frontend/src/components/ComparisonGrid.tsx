@@ -2,7 +2,7 @@
 import { Check, X, CircleHelp } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { aed, formatValue, type Cell, type Matrix } from "@/lib/api";
-import { avatarColor, LINE_NAMES, shortName } from "@/lib/issues";
+import { avatarColor, shortName } from "@/lib/issues";
 
 export type Pos = { r: number; c: number };
 
@@ -49,11 +49,11 @@ function CellView({ cell, field }: { cell: Cell; field: string }) {
     <div className="flex items-start gap-2">
       <div className="min-w-0 flex-1">
         {body}
-        {cell.corrected && <span className="mono ml-2 rounded-sm bg-brand-soft px-1 text-[10px] font-bold uppercase text-[var(--accent)]">edited</span>}
+        {cell.corrected && <span className="mono ml-2 rounded-lg bg-brand-soft px-1 text-[10px] font-bold uppercase text-[var(--accent)]">edited</span>}
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {issue && <span className="h-2 w-2 rounded-full bg-crit shadow-[0_0_8px_var(--danger)]" title="Has a service alert" />}
-        {cell.page && !cell.corrected ? <span className="mono rounded-sm border border-line px-1 text-[10px] text-muted">P.{cell.page}</span> : null}
+        {cell.page && !cell.corrected ? <span className="mono rounded-lg border border-line px-1 text-[10px] text-muted">P.{cell.page}</span> : null}
         {cell.approved && <span className="grid h-4 w-4 place-items-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]" title="Approved for the brief" aria-label="approved"><Check size={11} strokeWidth={3.5} /></span>}
       </div>
     </div>
@@ -94,7 +94,7 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
         <span className="mono text-[10px] uppercase tracking-[0.2em] text-muted">Tender requires</span>
-        {reqChips.map((c) => <span key={c} className="mono rounded-sm border border-line bg-panel px-2 py-0.5 text-xs">{c}</span>)}
+        {reqChips.map((c) => <span key={c} className="mono rounded-lg border border-line bg-panel px-2 py-0.5 text-xs">{c}</span>)}
         <span className="ml-auto text-xs text-muted">Click any value to see its source</span>
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
@@ -111,16 +111,16 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
                 return (
                   <th key={c.document_id} data-col={c.document_id}
                     className={`min-w-60 border-b border-l border-line bg-surface p-0 text-left align-top font-normal ${focused ? "shadow-[inset_0_0_0_2px_var(--accent)]" : ""}`}>
-                    <div className="flex items-center gap-2 px-4 py-2" style={{ background: color }}>
-                      <span className="mono rounded-sm bg-black/25 px-1.5 text-[10px] font-bold uppercase tracking-wider text-white">{LINE_NAMES[i % LINE_NAMES.length]}</span>
-                      <span className="display truncate text-[15px] font-extrabold uppercase text-white" title={c.supplier}>{shortName(c.supplier)}</span>
+                    <div className="flex items-center gap-2 border-t-2 px-4 pb-1 pt-3" style={{ borderColor: color }}>
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
+                      <span className="display truncate text-[15px] font-semibold" title={c.supplier}>{shortName(c.supplier)}</span>
                     </div>
                     <div className="px-4 py-3">
-                      <span className={`mono whitespace-nowrap rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${st.cls}`}>{st.text}</span>
+                      <span className={`mono whitespace-nowrap rounded-lg px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${st.cls}`}>{st.text}</span>
                       <div className="mono mt-1.5 whitespace-nowrap text-lg font-bold text-[var(--flap-text)] [text-shadow:0_0_10px_rgba(255,190,40,.35)]">{aed(c.effective_total)}</div>
                       <div className="mono text-[10px] uppercase tracking-wider text-muted">AED incl. VAT</div>
                       <button onClick={() => onApproveVerified(c.document_id)}
-                        className="mt-2 flex items-center gap-1 whitespace-nowrap rounded-sm border border-[var(--accent)]/40 px-2 py-0.5 text-xs font-semibold text-[var(--accent)] transition hover:bg-brand-soft"
+                        className="mt-2 flex items-center gap-1 whitespace-nowrap rounded-lg border border-[var(--accent)]/40 px-2 py-0.5 text-xs font-semibold text-[var(--accent)] transition hover:bg-brand-soft"
                         title="Approve every value found word-for-word in the PDF with no alerts"><Check size={12} strokeWidth={3} />Approve verified facts</button>
                     </div>
                   </th>

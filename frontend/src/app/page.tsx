@@ -43,12 +43,12 @@ export default function Home() {
         <div className="relative z-[1] mx-auto max-w-6xl px-6 pb-14 pt-14">
           <div className="rise">
             <p className="mono text-xs font-bold uppercase tracking-[0.25em] text-[var(--accent)]">Bid control room</p>
-            <h1 className="mt-3 text-[clamp(34px,5.4vw,78px)] font-black uppercase leading-[0.92]">
+            <h1 className="mt-3 text-[clamp(36px,5.2vw,72px)] font-semibold leading-[1.02] tracking-[-0.035em]">
               Every bid is a line.<br /><span className="sweep">Every issue,</span> a service alert.
             </h1>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Button variant="primary" data-testid="open-demo" onClick={() => openDemo(false)} disabled={!!busy} className="!px-6 !py-3 text-base uppercase tracking-wide">
-                {busy === "demo" && <Spinner />} Board the demo →
+              <Button variant="primary" data-testid="open-demo" onClick={() => openDemo(false)} disabled={!!busy} className="!px-6 !py-3 text-base">
+                {busy === "demo" && <Spinner />} Open the demo →
               </Button>
               <Button onClick={() => openDemo(true)} disabled={!!busy} title="Discard reviewer changes and start again" className="!py-3">
                 {busy === "reset" && <Spinner />} Reset demo
@@ -58,21 +58,21 @@ export default function Home() {
           </div>
           <div className="rise mt-10" style={{ animationDelay: "200ms" }}>
             <DepartureBoard baseDelay={500} title="Demo · Bus depot maintenance" rows={[
-              { line: "Red", color: "#e5322d", supplier: "Falcon Fleet Services", total: "1,942,500.00", status: "Scope gap", tone: "crit" },
-              { line: "Green", color: "#1fa363", supplier: "Desert Line Mobility", total: "2,425,500.00", status: "No warranty", tone: "warn" },
-              { line: "Gold", color: "#d9a520", supplier: "Gulf Axle Technical", total: "2,257,000.00", status: "VAT error", tone: "crit", note: "calc 2,247,000.00" },
+              { line: "Coral", color: "#d26a5c", supplier: "Falcon Fleet Services", total: "1,942,500.00", status: "Scope gap", tone: "crit" },
+              { line: "Sage", color: "#5fae8f", supplier: "Desert Line Mobility", total: "2,425,500.00", status: "No warranty", tone: "warn" },
+              { line: "Steel", color: "#7b9bd1", supplier: "Gulf Axle Technical", total: "2,257,000.00", status: "VAT error", tone: "crit", note: "calc 2,247,000.00" },
             ]} />
           </div>
         </div>
       </section>
 
       <div className="mx-auto max-w-4xl px-6 py-8">
-      <form onSubmit={create} className="card rise rounded-sm border border-line p-5">
+      <form onSubmit={create} className="card rise rounded-lg border border-line p-5">
         <h2 className="font-semibold">New workspace</h2>
         <p className="mt-1 text-sm text-muted">Create a workspace, then upload a tender brief and supplier bids as PDFs.</p>
         <div className="mt-4 flex max-w-lg gap-2">
           <input required minLength={3} value={name} onChange={(e) => setName(e.target.value)} placeholder="Tender name or reference"
-            className="flex-1 rounded-sm border border-line-strong bg-surface px-3 py-1.5" />
+            className="flex-1 rounded-lg border border-line-strong bg-surface px-3 py-1.5" />
           <Button type="submit" disabled={!!busy || name.length < 3}>{busy === "create" && <Spinner />} Create</Button>
         </div>
       </form>
@@ -80,7 +80,7 @@ export default function Home() {
       {err && <div className="mt-4"><ErrorBox error={err} onRetry={() => { setErr(null); load(); }} /></div>}
 
       <h2 className="mt-8 mb-2 font-semibold">Saved workspaces</h2>
-      <ul className="shadow-soft divide-y divide-line overflow-hidden rounded-sm border border-line bg-surface">
+      <ul className="shadow-soft divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
         {tenders === null && !err && <li className="p-4 text-muted"><Spinner /> Loading…</li>}
         {tenders?.length === 0 && <li className="p-4 text-muted">None yet.</li>}
         {tenders?.map((t) => (

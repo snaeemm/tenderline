@@ -37,7 +37,7 @@ function Journey({ stations, progress }: { stations: { label: string; sub: strin
       <div className="mt-3 grid grid-cols-3 gap-4">
         {stations.map((s, i) => (
           <div key={i} className={i === 0 ? "text-left" : i === 1 ? "text-center" : "text-right"}>
-            <div className="display text-lg font-extrabold uppercase">{s.label}</div>
+            <div className="display text-lg font-semibold ">{s.label}</div>
             <div className="mono text-xs text-muted">{s.sub}</div>
             <div className={`mt-2 flex ${i === 0 ? "justify-start" : i === 1 ? "justify-center" : "justify-end"}`}>{s.cta}</div>
           </div>
@@ -124,9 +124,9 @@ export default function Overview({ matrix, queue, onReview, onApproveAll, onBrie
             const st = STATUS[c.assessment.status];
             return (
               <article key={c.document_id} className="card spot rise flex flex-col overflow-hidden rounded-md border border-line" style={{ animationDelay: `${400 + idx * 120}ms` }}>
-                <header className="flex items-center gap-3 px-4 py-3" style={{ background: color }}>
-                  <span className="mono rounded-sm bg-black/25 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{LINE_NAMES[idx % LINE_NAMES.length]} line</span>
-                  <h3 className="display truncate text-lg font-extrabold uppercase text-white" title={c.supplier}>{shortName(c.supplier)}</h3>
+                <header className="flex items-center gap-3 border-t-2 px-4 pb-2 pt-4" style={{ borderColor: color }}>
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
+                  <h3 className="display truncate text-lg font-semibold" title={c.supplier}>{shortName(c.supplier)}</h3>
                 </header>
                 <div className="px-4 pt-3">
                   <span className={`mono text-xs font-bold uppercase tracking-wider ${st.tone === "ok" ? "text-ok" : st.tone === "warn" ? "text-warn" : "text-crit"}`}>● {c.assessment.label}</span>
@@ -153,7 +153,7 @@ export default function Overview({ matrix, queue, onReview, onApproveAll, onBrie
                     const it = issueOf(q.code);
                     return (
                       <button key={q.code} onClick={() => onReview(q)} title={q.message}
-                        className={`group flex items-center gap-2 rounded-sm border-l-[3px] px-2.5 py-1.5 text-left text-sm font-semibold transition hover:translate-x-1 ${q.severity === "critical" ? "border-crit bg-crit-soft text-crit" : "border-warn bg-warn-soft text-warn"}`}>
+                        className={`group flex items-center gap-2 rounded-lg border-l-[3px] px-2.5 py-1.5 text-left text-sm font-semibold transition hover:translate-x-1 ${q.severity === "critical" ? "border-crit bg-crit-soft text-crit" : "border-warn bg-warn-soft text-warn"}`}>
                         <TriangleAlert size={14} className="shrink-0" /> {it.title}
                         <ArrowRight size={13} className="ml-auto opacity-0 transition group-hover:opacity-100" />
                       </button>

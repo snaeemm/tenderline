@@ -1,60 +1,60 @@
 @import "tailwindcss";
 
 :root {
-  /* Tenderline "control room": dark by default. Amber = action/signal, red = alert, lines = suppliers. */
-  --bg: #0b0b0d;
-  --surface: #141417;
-  --surface-2: #1b1b20;
-  --border: #2a2a31;
-  --border-strong: #3d3d46;
-  --text: #f2f0ea;
-  --muted: #8f8e98;
-  --accent: #ffb000;
-  --accent-soft: rgba(255, 176, 0, 0.12);
-  --on-accent: #111111;
-  --brand-red: #ff3b30;
-  --nav: #050506;
-  --danger: #ff5a4f;
-  --danger-soft: rgba(255, 90, 79, 0.12);
-  --warn: #ff9f43;
-  --warn-soft: rgba(255, 159, 67, 0.12);
-  --ok: #3ddc84;
-  --ok-soft: rgba(61, 220, 132, 0.12);
-  --hl: rgba(255, 176, 0, 0.45);
-  --flap: #1d1d22;
-  --flap-text: #ffcf4a;
+  /* Tenderline, refined: near-black neutrals, hairlines, one warm-gold accent. Colour is used sparingly. */
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --surface-2: #161616;
+  --border: rgba(244, 244, 242, 0.08);
+  --border-strong: rgba(244, 244, 242, 0.16);
+  --text: #f4f4f2;
+  --muted: #9a9a96;
+  --accent: #c9a86a;
+  --accent-soft: rgba(201, 168, 106, 0.10);
+  --on-accent: #14110b;
+  --brand-red: #d26a5c;
+  --nav: #0a0a0a;
+  --danger: #e0786a;
+  --danger-soft: rgba(224, 120, 106, 0.10);
+  --warn: #d9a35b;
+  --warn-soft: rgba(217, 163, 91, 0.10);
+  --ok: #86c4a1;
+  --ok-soft: rgba(134, 196, 161, 0.10);
+  --hl: rgba(201, 168, 106, 0.40);
+  --flap: #151515;
+  --flap-text: #efe7d6;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f2efe8;
+  --bg: #f6f4ef;
   --surface: #ffffff;
-  --surface-2: #f8f6f1;
-  --border: #e0dcd2;
-  --border-strong: #c4bfb3;
-  --text: #121212;
-  --muted: #6b6860;
-  --accent: #121212;
-  --accent-soft: rgba(18, 18, 18, 0.06);
-  --on-accent: #ffb000;
-  --brand-red: #e5322d;
-  --nav: #121212;
-  --danger: #c62a21;
-  --danger-soft: #fdeceb;
-  --warn: #b85c00;
-  --warn-soft: #fff1e0;
-  --ok: #17824c;
-  --ok-soft: #e6f5ec;
-  --hl: rgba(255, 176, 0, 0.5);
-  --flap: #121212;
-  --flap-text: #ffcf4a;
+  --surface-2: #faf8f4;
+  --border: rgba(20, 17, 11, 0.08);
+  --border-strong: rgba(20, 17, 11, 0.16);
+  --text: #14110b;
+  --muted: #6e6a60;
+  --accent: #9a7b42;
+  --accent-soft: rgba(154, 123, 66, 0.08);
+  --on-accent: #ffffff;
+  --brand-red: #b8574a;
+  --nav: #ffffff;
+  --danger: #b8574a;
+  --danger-soft: #f8ebe8;
+  --warn: #a8732c;
+  --warn-soft: #f7efe2;
+  --ok: #3f8a62;
+  --ok-soft: #e9f3ed;
+  --hl: rgba(201, 168, 106, 0.45);
+  --flap: #161616;
+  --flap-text: #efe7d6;
   color-scheme: light;
 }
 
 @custom-variant dark (&:where(:root:not([data-theme=light]), :root:not([data-theme=light]) *));
 
 @theme inline {
-  --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Archivo", sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter Tight", "Inter", sans-serif;
   --color-signal: var(--brand-red);
   --color-nav: var(--nav);
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -91,26 +91,26 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 kbd { font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--border); border-radius: 4px;
   padding: 0 4px; background: var(--surface-2); color: var(--muted); }
 
-h1, h2, .display { font-family: var(--font-display); font-stretch: 118%; letter-spacing: -0.01em; }
+h1, h2, .display { font-family: var(--font-display); letter-spacing: -0.02em; }
 .mono { font-family: var(--font-mono); }
 
 /* ---------------------------------------------------------------- motion & depth */
 :root {
-  --nav-grad: linear-gradient(180deg, #050506, #0b0b0d);
-  --primary-grad: linear-gradient(180deg, #ffc233, #ffb000);
-  --hero-grad: radial-gradient(900px 420px at 80% 0%, rgba(255, 176, 0, 0.10), transparent 60%),
-               radial-gradient(700px 400px at 0% 100%, rgba(255, 59, 48, 0.08), transparent 60%), var(--bg);
-  --card-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 12px 30px -18px rgba(0, 0, 0, 0.9);
-  --card-shadow-hover: 0 1px 0 rgba(255,255,255,0.05) inset, 0 22px 50px -20px rgba(0, 0, 0, 1);
+  --nav-grad: rgba(10, 10, 10, 0.8);
+  --primary-grad: linear-gradient(180deg, #d9bc83, #b8955a);
+  --hero-grad: radial-gradient(900px 420px at 80% -10%, rgba(201, 168, 106, 0.10), transparent 60%),
+               radial-gradient(700px 400px at 0% 100%, rgba(79, 174, 143, 0.06), transparent 60%), var(--bg);
+  --card-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 20px 40px -28px rgba(0, 0, 0, 0.9);
+  --card-shadow-hover: 0 1px 0 rgba(255,255,255,0.05) inset, 0 28px 60px -28px rgba(0, 0, 0, 1);
 }
 :root[data-theme="light"] {
-  --nav-grad: linear-gradient(180deg, #121212, #1b1b1b);
-  --primary-grad: linear-gradient(180deg, #2a2a2a, #121212);
-  --hero-grad: radial-gradient(900px 420px at 80% 0%, rgba(255, 176, 0, 0.18), transparent 60%), var(--bg);
-  --card-shadow: 0 1px 2px rgba(0,0,0,0.05), 0 12px 30px -18px rgba(0, 0, 0, 0.25);
-  --card-shadow-hover: 0 2px 4px rgba(0,0,0,0.06), 0 22px 50px -20px rgba(0, 0, 0, 0.35);
+  --nav-grad: rgba(255, 255, 255, 0.85);
+  --primary-grad: linear-gradient(180deg, #2a241a, #14110b);
+  --hero-grad: radial-gradient(900px 420px at 80% -10%, rgba(201, 168, 106, 0.16), transparent 60%), var(--bg);
+  --card-shadow: 0 1px 2px rgba(20,17,11,0.04), 0 20px 40px -28px rgba(20, 17, 11, 0.25);
+  --card-shadow-hover: 0 2px 4px rgba(20,17,11,0.05), 0 28px 60px -28px rgba(20, 17, 11, 0.35);
 }
-.nav-bar { background: var(--nav-grad); position: relative; }
+.nav-bar { background: var(--nav-grad); position: relative; backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
 .nav-bar::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%;
   background: linear-gradient(90deg, var(--brand-red), #ff7a45 40%, transparent 80%);
   transform-origin: left; animation: draw-x 1.1s cubic-bezier(.2,.8,.2,1) both; }
@@ -147,7 +147,7 @@ h1, h2, .display { font-family: var(--font-display); font-stretch: 118%; letter-
 }
 
 /* split-flap board */
-.flap { display: inline-grid; place-items: center; min-width: .72em; height: 1.25em; margin: 0 1px; padding: 0 .06em;
+.flap { display: inline-grid; place-items: center; min-width: .66em; height: 1.2em; margin: 0 .5px; padding: 0 .05em;
   background: var(--flap); color: var(--flap-text); border-radius: 3px; position: relative; font-family: var(--font-mono); font-weight: 700;
   box-shadow: inset 0 -1px 0 rgba(255,255,255,.04), 0 1px 0 rgba(0,0,0,.6); }
 .flap::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.55); }
@@ -162,55 +162,54 @@ h1, h2, .display { font-family: var(--font-display); font-stretch: 118%; letter-
 @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 
 /* header: shimmering signal line */
-.nav-bar::after { background: linear-gradient(90deg, transparent, var(--brand-red) 20%, #ffb000 50%, var(--brand-red) 80%, transparent);
-  background-size: 200% 100%; animation: draw-x 1.1s cubic-bezier(.2,.8,.2,1) both, slide-bg 4s linear 1.1s infinite; }
+.nav-bar::after { height: 1px; background: linear-gradient(90deg, transparent, rgba(201,168,106,.7) 50%, transparent);
+  background-size: 200% 100%; animation: draw-x 1.1s cubic-bezier(.2,.8,.2,1) both, slide-bg 8s linear 1.1s infinite; }
 @keyframes slide-bg { to { background-position: -200% 0; } }
 
 /* hero: slow rotating aurora + gliding neon routes */
-.hero-aurora { position: absolute; inset: -40%; z-index: 0; pointer-events: none; filter: blur(70px); opacity: .55;
-  background: conic-gradient(from var(--angle) at 60% 40%, rgba(255,176,0,.35), rgba(255,59,48,.30), rgba(90,60,255,.18), rgba(255,176,0,.0) 70%, rgba(255,176,0,.35));
-  animation: spin 18s linear infinite; }
+.hero-aurora { position: absolute; inset: -40%; z-index: 0; pointer-events: none; filter: blur(90px); opacity: .35;
+  background: conic-gradient(from var(--angle) at 60% 40%, rgba(201,168,106,.35), rgba(79,174,143,.18), rgba(123,155,209,.14), rgba(201,168,106,0) 70%, rgba(201,168,106,.35));
+  animation: spin 40s linear infinite; }
 :root[data-theme="light"] .hero-aurora { opacity: .35; }
 @keyframes spin { to { --angle: 360deg; } }
-.neon-routes { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .9; }
+.neon-routes { display: none; }
 .neon-routes path { stroke-dasharray: 140 820; stroke-width: 4; animation: glide 7s linear infinite; filter: drop-shadow(0 0 6px currentColor); }
 @keyframes glide { from { stroke-dashoffset: 960; } to { stroke-dashoffset: 0; } }
 
 /* text light sweep */
-.sweep { background: linear-gradient(100deg, var(--brand-red) 0%, var(--brand-red) 40%, #ffd27a 50%, var(--brand-red) 60%, var(--brand-red) 100%);
+.sweep { background: linear-gradient(100deg, var(--accent) 0%, var(--accent) 40%, #f3e3c0 50%, var(--accent) 60%, var(--accent) 100%);
   background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: sweep 5s ease-in-out infinite; }
+  animation: sweep 7s ease-in-out infinite; }
 @keyframes sweep { 0%, 35% { background-position: 100% 0; } 65%, 100% { background-position: 0% 0; } }
 
 /* departure board: LED glow + scanline */
 .board { position: relative; isolation: isolate; }
 .board::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(180deg, transparent 0%, rgba(255,207,74,.08) 48%, rgba(255,207,74,.16) 50%, transparent 52%);
-  background-size: 100% 300%; animation: scan 6s linear infinite; }
-.board::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }
+  background: linear-gradient(180deg, transparent 0%, rgba(239,231,214,.03) 48%, rgba(239,231,214,.06) 50%, transparent 52%);
+  background-size: 100% 300%; animation: scan 9s linear infinite; }
+
 @keyframes scan { from { background-position: 0 100%; } to { background-position: 0 -200%; } }
-.flap { text-shadow: 0 0 8px rgba(255, 190, 40, .55); }
-.alert-pulse { animation: alert 2s ease-in-out infinite; }
+.flap { text-shadow: 0 0 10px rgba(201, 168, 106, .25); }
+.alert-pulse { }
 @keyframes alert { 50% { box-shadow: 0 0 0 4px rgba(255, 90, 79, .18), 0 0 18px rgba(255, 90, 79, .35); } }
 
 /* cards: cursor spotlight + rotating gradient border on hover */
 .spot { position: relative; isolation: isolate; }
 .spot::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 176, 0, .12), transparent 45%); }
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(201, 168, 106, .08), transparent 45%); }
 .spot:hover::before { opacity: 1; }
 .spot { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease; }
-.spot:hover { box-shadow: 0 0 0 1px rgba(255,176,0,.55), 0 0 36px -8px rgba(255,176,0,.5), var(--card-shadow-hover); }
+.spot:hover { box-shadow: 0 0 0 1px rgba(201,168,106,.35), var(--card-shadow-hover); }
 :root[data-theme="light"] .spot:hover { box-shadow: 0 0 0 1px rgba(18,18,18,.5), 0 0 36px -10px rgba(255,176,0,.6), var(--card-shadow-hover); }
 
 /* journey: flowing track + glowing train */
 .track-flow { stroke-dasharray: 3 3; animation: flow .8s linear infinite; }
 @keyframes flow { to { stroke-dashoffset: -6; } }
-.train-glow { box-shadow: 0 0 22px rgba(255,176,0,.8), -24px 0 30px -6px rgba(255,176,0,.5); }
+.train-glow { box-shadow: 0 0 16px rgba(201,168,106,.6); }
 
 /* primary button idle shimmer */
-.bg-grad { background-size: 200% 100%; background-image: linear-gradient(100deg, #ffb000 0%, #ffcc4d 25%, #ffb000 50%, #ffcc4d 75%, #ffb000 100%); animation: slide-bg 6s linear infinite; }
-:root[data-theme="light"] .bg-grad { background-image: linear-gradient(100deg, #121212 0%, #2b2b2b 25%, #121212 50%, #2b2b2b 75%, #121212 100%); }
+.bg-grad { background-image: var(--primary-grad); }
+
 
 @media (prefers-reduced-motion: reduce) {
   .hero-aurora, .neon-routes, .board::before { display: none; }
