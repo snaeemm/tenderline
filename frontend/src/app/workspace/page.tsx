@@ -125,7 +125,7 @@ function Workspace() {
         <nav className="mt-2 flex gap-5" role="tablist">
           {tabs.map(([k, label]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} data-testid={`tab-${k}`}
-              className={`-mb-px border-b-2 pb-2 text-sm transition-colors duration-200 ${tab === k || (tab === "review" && k === "overview") ? "border-signal font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}>{label}</button>
+              className={`-mb-px border-b-2 pb-2 text-sm transition-colors duration-200 ${tab === k || (tab === "review" && k === "overview") ? "tab-active border-transparent font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}>{label}</button>
           ))}
         </nav>
       </div>
@@ -151,7 +151,7 @@ function Workspace() {
           </>
         )}
         {tab === "brief" && <BriefTab tenderId={tender.id} llmAvailable={!!health?.llm_available} />}
-        {tab === "ask" && <AskTab tenderId={tender.id} llmAvailable={!!health?.llm_available} />}
+        {tab === "ask" && <AskTab tenderId={tender.id} llmAvailable={!!health?.llm_available} colorOf={(d) => avatarColor(Math.max(0, matrix.columns.findIndex((x) => x.document_id === d)))} />}
         {tab === "audit" && <AuditTab tenderId={tender.id} refreshKey={rev} />}
       </div>
     </div>

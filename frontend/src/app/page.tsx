@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api, type Tender, type TenderListItem } from "@/lib/api";
 import { Button, ErrorBox, Spinner } from "@/components/ui";
 import DepartureBoard from "@/components/DepartureBoard";
+import GlowFrame from "@/components/GlowFrame";
 
 export default function Home() {
   const router = useRouter();
@@ -35,6 +36,7 @@ export default function Home() {
     <div className="w-full">
       <section className="hero-band relative overflow-hidden border-b border-line">
         <div className="hero-aurora" aria-hidden />
+        <div className="mesh" aria-hidden><span /><span /><span /></div>
         <svg className="neon-routes" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden fill="none" strokeWidth="3" strokeLinecap="round">
           <path d="M-50 480 H300 Q360 480 400 420 L520 220 Q560 160 640 160 H1250" stroke="#ff3b30" style={{ color: "#ff3b30" }} />
           <path d="M-50 300 H500 Q560 300 600 340 L700 440 Q740 480 800 480 H1250" stroke="#ffb000" style={{ color: "#ffb000", animationDelay: "-2.5s" }} />
@@ -57,11 +59,11 @@ export default function Home() {
             </div>
           </div>
           <div className="rise mt-10" style={{ animationDelay: "200ms" }}>
-            <DepartureBoard baseDelay={500} title="Demo · Bus depot maintenance" rows={[
+            <GlowFrame><DepartureBoard baseDelay={500} title="Demo · Bus depot maintenance" rows={[
               { line: "Coral", color: "#d26a5c", supplier: "Falcon Fleet Services", total: "1,942,500.00", status: "Scope gap", tone: "crit" },
               { line: "Sage", color: "#5fae8f", supplier: "Desert Line Mobility", total: "2,425,500.00", status: "No warranty", tone: "warn" },
               { line: "Steel", color: "#7b9bd1", supplier: "Gulf Axle Technical", total: "2,257,000.00", status: "VAT error", tone: "crit", note: "calc 2,247,000.00" },
-            ]} />
+            ]} /></GlowFrame>
           </div>
         </div>
       </section>

@@ -4,6 +4,7 @@ import { aed, type Matrix, type QueueItem } from "@/lib/api";
 import { avatarColor, issueOf, LINE_NAMES, shortName } from "@/lib/issues";
 import DepartureBoard, { type BoardRow } from "./DepartureBoard";
 import { Button } from "./ui";
+import GlowFrame from "./GlowFrame";
 
 const STATUS: Record<string, { text: string; tone: BoardRow["tone"] }> = {
   not_comparable: { text: "Scope gap", tone: "crit" },
@@ -100,14 +101,14 @@ export default function Overview({ matrix, queue, onReview, onApproveAll, onBrie
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto max-w-6xl space-y-6 px-6 py-6">
-        <div className="rise">
+        <GlowFrame className="rise">
           <Journey progress={progress} stations={[
             { label: "Check", sub: `${totalQueue - open.length}/${totalQueue} alerts cleared`, done: open.length === 0,
               cta: open.length ? <Button variant="primary" onClick={() => onReview(open[0])} data-testid="start-review">Start <ArrowRight size={14} /></Button> : null },
             { label: "Approve", sub: `${approved}/${totalFacts} values`, done: approvePct >= 0.8, cta: <Button onClick={onApproveAll}>Approve verified</Button> },
             { label: "Brief", sub: approved ? "ready to draft" : "approve first", done: false, cta: <Button onClick={onBrief} disabled={!approved}>Open <ArrowRight size={14} /></Button> },
           ]} />
-        </div>
+        </GlowFrame>
 
         <div className="rise" style={{ animationDelay: "150ms" }}>
           <DepartureBoard rows={rows} title={`Departures · totals incl. ${Number(matrix.requirements.vat_rate_percent)}% VAT`} baseDelay={250} />
@@ -124,9 +125,10 @@ export default function Overview({ matrix, queue, onReview, onApproveAll, onBrie
             const st = STATUS[c.assessment.status];
             return (
               <article key={c.document_id} className="card spot rise flex flex-col overflow-hidden rounded-md border border-line" style={{ animationDelay: `${400 + idx * 120}ms` }}>
-                <header className="flex items-center gap-3 border-t-2 px-4 pb-2 pt-4" style={{ borderColor: color }}>
+                <div className="h-[2px]" style={{ background: `linear-gradient(90deg, ${color}, transparent 85%)` }} />
+                <header className="flex items-center gap-3 px-4 pb-2 pt-4">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
-                  <h3 className="display truncate text-lg font-semibold" title={c.supplier}>{shortName(c.supplier)}</h3>
+                  <h3 className="display truncate text-xl font-semibold" title={c.supplier}>{shortName(c.supplier)}</h3>
                 </header>
                 <div className="px-4 pt-3">
                   <span className={`mono text-xs font-bold uppercase tracking-wider ${st.tone === "ok" ? "text-ok" : st.tone === "warn" ? "text-warn" : "text-crit"}`}>● {c.assessment.label}</span>

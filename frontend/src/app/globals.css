@@ -169,9 +169,9 @@ h1, h2, .display { font-family: var(--font-display); letter-spacing: -0.02em; }
 /* hero: slow rotating aurora + gliding neon routes */
 .hero-aurora { position: absolute; inset: -40%; z-index: 0; pointer-events: none; filter: blur(90px); opacity: .35;
   background: conic-gradient(from var(--angle) at 60% 40%, rgba(201,168,106,.35), rgba(79,174,143,.18), rgba(123,155,209,.14), rgba(201,168,106,0) 70%, rgba(201,168,106,.35));
-  animation: spin 40s linear infinite; }
+  animation: angle-spin 40s linear infinite; }
 :root[data-theme="light"] .hero-aurora { opacity: .35; }
-@keyframes spin { to { --angle: 360deg; } }
+@keyframes angle-spin { to { --angle: 360deg; } }
 .neon-routes { display: none; }
 .neon-routes path { stroke-dasharray: 140 820; stroke-width: 4; animation: glide 7s linear infinite; filter: drop-shadow(0 0 6px currentColor); }
 @keyframes glide { from { stroke-dashoffset: 960; } to { stroke-dashoffset: 0; } }
@@ -215,3 +215,36 @@ h1, h2, .display { font-family: var(--font-display); letter-spacing: -0.02em; }
   .hero-aurora, .neon-routes, .board::before { display: none; }
   .sweep { color: var(--brand-red); background: none; }
 }
+
+/* ---------------------------------------------------------------- living gradients */
+.glow-frame { position: relative; padding: 1px; border-radius: 12px; isolation: isolate;
+  background: conic-gradient(from var(--angle), rgba(201,168,106,.05) 0deg, rgba(201,168,106,.75) 70deg, rgba(95,174,143,.5) 140deg,
+    rgba(201,168,106,.05) 200deg, rgba(123,155,209,.45) 290deg, rgba(201,168,106,.05) 360deg);
+  animation: angle-spin 9s linear infinite; }
+.glow-frame::after { content: ""; position: absolute; inset: 8px; z-index: -1; border-radius: inherit; filter: blur(24px); opacity: .35;
+  background: inherit; }
+.glow-frame > * { border-radius: 11px; }
+.text-gradient { background: linear-gradient(90deg, var(--accent), #f1dfb6, var(--accent), #8fc9ae, var(--accent));
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: slide-bg 10s linear infinite; }
+.tab-active { position: relative; }
+.tab-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, #c9a86a, #f1dfb6, #8fc9ae, #c9a86a); background-size: 300% 100%; animation: slide-bg 4s linear infinite; }
+.bg-grad { background-image: linear-gradient(100deg, #b8955a, #e3c78f, #c9a86a, #b8955a); background-size: 300% 100%; animation: slide-bg 8s ease-in-out infinite alternate; }
+:root[data-theme="light"] .bg-grad { background-image: linear-gradient(100deg, #14110b, #3a3121, #14110b); }
+.rule-fade { height: 2px; }
+.hero-aurora { opacity: .6 !important; }
+.mesh { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.mesh span { position: absolute; width: 42vmax; height: 42vmax; border-radius: 50%; filter: blur(110px); opacity: .22; animation: drift 22s ease-in-out infinite alternate; }
+.mesh span:nth-child(1) { background: #c9a86a; top: -20vmax; right: -8vmax; }
+.mesh span:nth-child(2) { background: #5fae8f; bottom: -26vmax; left: -10vmax; animation-delay: -7s; opacity: .14; }
+.mesh span:nth-child(3) { background: #7b9bd1; top: 20%; left: 45%; width: 26vmax; height: 26vmax; opacity: .10; animation-delay: -13s; }
+@keyframes drift { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(5vmax,4vmax) scale(1.1); } 100% { transform: translate(-4vmax,5vmax) scale(.95); } }
+:root[data-theme="light"] .mesh span { opacity: .16; }
+.prose-brief h2 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin: 1.4em 0 .5em; letter-spacing: -0.01em; }
+.prose-brief h3 { font-weight: 600; margin: 1em 0 .3em; }
+.prose-brief p { margin: .5em 0; line-height: 1.65; color: var(--text); }
+.prose-brief ul { list-style: disc; padding-left: 1.25em; margin: .4em 0; }
+.prose-brief li { margin: .25em 0; line-height: 1.55; }
+.prose-brief li::marker { color: var(--accent); }
+.prose-brief strong { color: var(--text); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .glow-frame, .text-gradient, .tab-active::after, .mesh span { animation: none !important; } }

@@ -60,6 +60,7 @@ test("open demo through exporting a reviewed brief", async ({ page }) => {
   // brief
   await page.getByTestId("tab-brief").click();
   await page.getByTestId("generate-brief").click();
+  await page.getByTestId("edit-summary").click();
   const summary = page.getByTestId("brief-summary");
   await expect(summary).toHaveValue(/Like-for-like comparability/);
   await summary.fill((await summary.inputValue()) + "\n\nReviewer note: brief checked by E2E Reviewer.");

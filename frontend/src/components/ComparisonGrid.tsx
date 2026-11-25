@@ -53,7 +53,7 @@ function CellView({ cell, field }: { cell: Cell; field: string }) {
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {issue && <span className="h-2 w-2 rounded-full bg-crit shadow-[0_0_8px_var(--danger)]" title="Has a service alert" />}
-        {cell.page && !cell.corrected ? <span className="mono rounded-lg border border-line px-1 text-[10px] text-muted">P.{cell.page}</span> : null}
+        {cell.page && !cell.corrected ? <span className="mono rounded border border-line px-1 text-[10px] text-muted opacity-0 transition group-hover/cell:opacity-100">p.{cell.page}</span> : null}
         {cell.approved && <span className="grid h-4 w-4 place-items-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]" title="Approved for the brief" aria-label="approved"><Check size={11} strokeWidth={3.5} /></span>}
       </div>
     </div>
@@ -86,6 +86,11 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
     else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(pos); }
   }
 
+  const differs = (row: Matrix["rows"][number]) => {
+    if (row.derived || row.field === "supplier_name" || row.field === "bid_reference") return false;
+    const vals = row.cells.map((c) => (c.value == null ? "∅" : String(c.value).toLowerCase()));
+    return new Set(vals).size > 1;
+  };
   if (nC === 0) return <p className="p-6 text-muted">No processed bids yet. Upload supplier bids to compare them.</p>;
   const req = matrix.requirements;
   const reqChips = [`${req.bus_count} buses`, `≤ ${req.emergency_response_hours}h response`, `≥ ${req.min_workmanship_warranty_months} mo warranty`, `VAT ${Number(req.vat_rate_percent)}%`];
@@ -111,16 +116,17 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
                 return (
                   <th key={c.document_id} data-col={c.document_id}
                     className={`min-w-60 border-b border-l border-line bg-surface p-0 text-left align-top font-normal ${focused ? "shadow-[inset_0_0_0_2px_var(--accent)]" : ""}`}>
-                    <div className="flex items-center gap-2 border-t-2 px-4 pb-1 pt-3" style={{ borderColor: color }}>
+                    <div className="h-[2px]" style={{ background: `linear-gradient(90deg, ${color}, transparent 85%)` }} />
+                    <div className="flex items-center gap-2 px-4 pb-1 pt-3">
                       <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
                       <span className="display truncate text-[15px] font-semibold" title={c.supplier}>{shortName(c.supplier)}</span>
                     </div>
                     <div className="px-4 py-3">
-                      <span className={`mono whitespace-nowrap rounded-lg px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${st.cls}`}>{st.text}</span>
+                      <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${st.cls}`}>{st.text}</span>
                       <div className="mono mt-1.5 whitespace-nowrap text-lg font-bold text-[var(--flap-text)] [text-shadow:0_0_10px_rgba(255,190,40,.35)]">{aed(c.effective_total)}</div>
                       <div className="mono text-[10px] uppercase tracking-wider text-muted">AED incl. VAT</div>
                       <button onClick={() => onApproveVerified(c.document_id)}
-                        className="mt-2 flex items-center gap-1 whitespace-nowrap rounded-lg border border-[var(--accent)]/40 px-2 py-0.5 text-xs font-semibold text-[var(--accent)] transition hover:bg-brand-soft"
+                        className="mt-2 flex items-center gap-1 whitespace-nowrap text-xs font-medium text-muted transition hover:text-[var(--accent)]"
                         title="Approve every value found word-for-word in the PDF with no alerts"><Check size={12} strokeWidth={3} />Approve verified facts</button>
                     </div>
                   </th>
@@ -135,12 +141,16 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
                 header && (
                   <tr key={`g-${row.group}`}>
                     <th colSpan={nC + 1} className="border-b border-line bg-bg px-4 pb-2 pt-5 text-left">
-                      <span className="mono text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--accent)]">{header}</span>
+                      <span className="display text-gradient text-base font-semibold">{header}</span>
                     </th>
                   </tr>
                 ),
                 <tr key={row.field} className="group">
-                  <th scope="row" className={`border-b border-line bg-surface px-4 py-3 text-left align-top text-sm font-semibold group-hover:bg-panel ${row.derived ? "font-normal italic text-muted" : ""}`}>{row.label}</th>
+                  <th scope="row" className={`border-b border-line bg-surface px-5 py-3.5 text-left align-top text-sm font-medium group-hover:bg-panel ${row.derived ? "font-normal italic text-muted" : ""}`}>
+                    <span className="flex items-start gap-2">{row.label}
+                      {differs(row) && <span className="mono mt-0.5 shrink-0 rounded-full bg-brand-soft px-1.5 text-[10px] text-[var(--accent)]" title="Suppliers differ on this line">differs</span>}
+                    </span>
+                  </th>
                   {row.cells.map((cell, c) => {
                     const active = pos?.r === r && pos?.c === c;
                     const alarm = (cell.status === "unverified" && !cell.corrected) || cell.mismatch;
@@ -149,7 +159,7 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
                         data-r={r} data-c={c} data-field={row.field} data-doc={cell.document_id} aria-selected={active}
                         onClick={() => { setPos({ r, c }); onOpen({ r, c }); }}
                         onFocus={() => !active && setPos({ r, c })}
-                        className={`cursor-pointer border-b border-l border-line px-4 py-3 align-top outline-none transition-colors group-hover:bg-panel
+                        className={`group/cell cursor-pointer border-b border-l border-line px-5 py-3.5 align-top outline-none transition-colors group-hover:bg-panel
                           ${alarm ? "bg-crit-soft" : "bg-surface"}
                           ${active ? "!bg-brand-soft shadow-[inset_0_0_0_2px_var(--accent),0_0_24px_-6px_rgba(255,176,0,.5)]" : ""}
                           ${focusDoc === cell.document_id && !active ? "shadow-[inset_2px_0_0_var(--accent),inset_-2px_0_0_var(--accent)]" : ""}`}>
