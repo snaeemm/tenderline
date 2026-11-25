@@ -12,6 +12,11 @@ test("open demo through exporting a reviewed brief", async ({ page }) => {
   await page.getByRole("button", { name: "Reset demo" }).click();
   await expect(page.getByTestId("tender-name")).toContainText("Demo");
   await expect(page.getByTestId("overview-cards")).toContainText("Not like-for-like");
+  await page.getByTestId("start-review").click();
+  await expect(page.getByTestId("review-flow")).toContainText("1 of");
+  await page.getByTestId("flow-next").click();
+  await expect(page.getByTestId("review-flow")).toContainText("2 of");
+  await page.getByRole("button", { name: "Exit review" }).click();
   await page.getByTestId("tab-compare").click();
   const grid = page.getByTestId("comparison-grid");
   await expect(grid).toContainText("Falcon Fleet Services LLC");

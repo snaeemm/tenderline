@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="flex min-h-screen flex-col">
-        <header className="flex items-center gap-4 bg-nav px-5 py-2.5 text-white">
+        <header className="nav-bar flex items-center gap-4 px-5 py-3 text-white">
           <Link href="/" aria-label="Tenderline home"><Logo /></Link>
           <span className="hidden border-l border-white/20 pl-4 text-xs text-white/60 sm:inline">Supplier bid review</span>
           <div className="ml-auto flex items-center gap-4">

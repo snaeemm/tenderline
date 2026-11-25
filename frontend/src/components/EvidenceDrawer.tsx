@@ -21,8 +21,14 @@ const CITATION_TEXT: Record<string, string> = {
   none: "No supporting excerpt",
 };
 
-export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChanged, refreshKey }: {
+export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChanged, refreshKey, wide = false, onActed, top }: {
   docId: string; field: string; tenderId: string; onClose: () => void; onChanged: () => void; refreshKey: number;
+  /** Two-column layout used by the guided review flow. */
+  wide?: boolean;
+  /** Called after a successful approve / correct (the review flow uses it to advance). */
+  onActed?: (action: string) => void;
+  /** Extra content rendered above the value (e.g. the issue being reviewed). */
+  top?: React.ReactNode;
 }) {
   const reviewer = useReviewer();
   const [doc, setDoc] = useState<DocDetail | null>(null);
@@ -84,6 +90,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
     try {
       await api(`/api/documents/${docId}/fields/${field}`, { method: "PATCH", body: JSON.stringify({ action, reviewer, ...extra }) });
       onChanged();
+      if (action === "approve" || action === "correct") onActed?.(action);
     } catch (e) { setErr((e as Error).message); }
     setBusy(false);
   }
@@ -96,10 +103,25 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
   const issues = ext?.issues.filter((i) => i.field === field && !(f?.flags.length && ["UNVERIFIED_VALUE", "AMOUNT_MISSING"].includes(i.code))) ?? [];
   const rejected = f?.status === "unverified" && !f.corrected;
 
+  const history = (
+            <section className="border-t border-line px-4 py-3">
+            <h3 className="mb-1 text-sm font-semibold">History</h3>
+            {hist.length === 0 ? <p className="text-xs text-muted">No reviewer actions yet.</p> : (
+              <ul className="space-y-1 text-xs" data-testid="field-history">
+                {hist.map((h) => (
+                  <li key={h.id}><span className="text-muted">{new Date(h.at).toLocaleString()}</span> · <b>{h.reviewer}</b> {h.action}
+                    {h.action === "correct" || h.action === "revert" ? <> {h.old_value ?? "—"} → <b>{h.new_value ?? "—"}</b></> : null}
+                    {h.reason && <div className="text-muted">“{h.reason}”</div>}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+  );
+
   return (
     <aside ref={panel} aria-label="Evidence" data-testid="evidence-drawer"
-      className="flex w-[460px] shrink-0 flex-col border-l border-line-strong bg-surface">
-      <div className="flex items-center gap-2 border-b border-line px-4 py-2">
+      className={wide ? "flex min-h-0 min-w-0 flex-1 flex-col" : "slide-in flex w-[460px] shrink-0 flex-col border-l border-line-strong bg-surface"}>
+      <div className={wide ? "hidden" : "flex items-center gap-2 border-b border-line px-4 py-2"}>
         <div className="min-w-0 flex-1">
           <div className="text-xs text-muted">{ext?.fields.supplier_name.effective as string ?? doc?.filename}</div>
           <h2 className="truncate font-semibold">{f?.label ?? field}</h2>
@@ -109,10 +131,12 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
       {err && <div className="p-3"><ErrorBox error={err} /></div>}
       {!doc && !err && <div className="p-4 text-muted"><Spinner /> Loading evidence…</div>}
       {f && ext && (
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <section className="space-y-2 border-b border-line px-4 py-3">
+        <div className={wide ? "grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[minmax(360px,1fr)_1.3fr]" : "min-h-0 flex-1 overflow-y-auto"}>
+          <div className={wide ? "min-h-0 overflow-y-auto border-r border-line" : ""}>
+          {top}
+          <section className={wide ? "space-y-3 px-6 py-5" : "space-y-2 border-b border-line px-4 py-3"}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-lg font-semibold tabular" data-testid="drawer-value">
+              <span className={`${wide ? "display text-4xl" : "text-lg"} font-semibold tabular`} data-testid="drawer-value">
                 {f.effective != null ? formatValue(field, String(f.effective))
                   : rejected && f.raw_value ? <>{f.raw_value} <span className="text-sm font-normal text-crit">not confirmed</span></>
                   : <span className="text-muted">Not stated</span>}
@@ -125,7 +149,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
             </p>
             {!f.corrected && f.flags.length > 0 && <p className="text-sm text-crit">{flagText(f.flags)}</p>}
             {f.note && <p className="text-sm text-muted">Note: {f.note}</p>}
-            {issues.map((i) => <p key={i.code} className={`rounded-sm px-3 py-2 text-sm ${i.severity === "critical" ? "bg-crit-soft text-crit" : "bg-warn-soft text-warn"}`}>{i.message}</p>)}
+            {!wide && issues.map((i) => <p key={i.code} className={`rounded-sm px-3 py-2 text-sm ${i.severity === "critical" ? "bg-crit-soft text-crit" : "bg-warn-soft text-warn"}`}>{i.message}</p>)}
             {amount && (amount.declared || amount.calculated || amount.reviewer_corrected) && (
               <table className="w-full text-sm tabular">
                 <tbody>
@@ -138,7 +162,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
             <div className="flex flex-wrap gap-2 pt-1">
               {rejected ? null : !f.approved
                 ? <Button variant="primary" disabled={busy} onClick={() => act("approve")} data-testid="approve-field"
-                    title="Approve this value for use in the brief (shortcut: a)">Approve</Button>
+                    title="Approve this value for use in the brief (shortcut: a)">{f.effective == null ? "Confirm: not in the bid" : wide ? "Confirm value" : "Approve"}</Button>
                 : <Button disabled={busy} onClick={() => act("unapprove")}>Unapprove</Button>}
               <Button disabled={busy} onClick={() => setEditing((x) => !x)} data-testid="correct-field" title="Shortcut: e">Correct value</Button>
               {f.corrected && <Button disabled={busy} onClick={() => { const r = prompt("Reason for reverting to the extracted value?"); if (r) act("revert", { reason: r }); }}>Revert</Button>}
@@ -164,8 +188,10 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
               </form>
             )}
           </section>
+          {wide && history}
+          </div>
 
-          <section className="px-4 py-3">
+          <section className={wide ? "min-h-0 overflow-y-auto bg-panel px-6 py-5" : "px-4 py-3"}>
             <div className="mb-2 flex items-center gap-2">
               <h3 className="text-sm font-semibold">Source</h3>
               <span className="truncate text-xs text-muted">{doc.filename}</span>
@@ -192,25 +218,14 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
               <img src={imgSrc} alt={`Page ${page} of ${doc.filename}`}
                 className="block w-full" onLoad={() => setLoadedSrc(imgSrc)} />
               {imgLoaded && boxes.map((b, i) => (
-                <span key={i} data-testid="highlight-box" className="pointer-events-none absolute rounded-sm bg-hl ring-1 ring-gold"
+                <span key={i} data-testid="highlight-box" className="pulse-once pointer-events-none absolute rounded-sm bg-hl ring-1 ring-gold"
                   style={{ left: `${b.x * 100 - 0.3}%`, top: `${b.y * 100 - 0.2}%`, width: `${b.w * 100 + 0.6}%`, height: `${b.h * 100 + 0.4}%` }} />
               ))}
             </div>
             
           </section>
 
-          <section className="border-t border-line px-4 py-3">
-            <h3 className="mb-1 text-sm font-semibold">History</h3>
-            {hist.length === 0 ? <p className="text-xs text-muted">No reviewer actions yet.</p> : (
-              <ul className="space-y-1 text-xs" data-testid="field-history">
-                {hist.map((h) => (
-                  <li key={h.id}><span className="text-muted">{new Date(h.at).toLocaleString()}</span> · <b>{h.reviewer}</b> {h.action}
-                    {h.action === "correct" || h.action === "revert" ? <> {h.old_value ?? "—"} → <b>{h.new_value ?? "—"}</b></> : null}
-                    {h.reason && <div className="text-muted">“{h.reason}”</div>}</li>
-                ))}
-              </ul>
-            )}
-          </section>
+          {!wide && history}
         </div>
       )}
     </aside>

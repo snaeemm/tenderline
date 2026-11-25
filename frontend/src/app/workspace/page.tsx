@@ -12,10 +12,11 @@ import EvidenceDrawer from "@/components/EvidenceDrawer";
 import ReviewQueue from "@/components/ReviewQueue";
 import AskTab from "@/components/AskTab";
 import Overview from "@/components/Overview";
+import ReviewFlow from "@/components/ReviewFlow";
 import { ErrorBox, Spinner } from "@/components/ui";
 
 const DERIVED_TO_FIELD: Record<string, string> = { calc_vat: "vat_amount_aed", calc_total: "total_price_aed" };
-type Tab = "overview" | "compare" | "brief" | "ask" | "audit";
+type Tab = "review" | "overview" | "compare" | "brief" | "ask" | "audit";
 
 function Workspace() {
   const id = useSearchParams().get("id");
@@ -30,6 +31,7 @@ function Workspace() {
   const [tab, setTab] = useState<Tab>("overview");
   const [rev, setRev] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
+  const [flowStart, setFlowStart] = useState(0);
 
   const load = useCallback(() => {
     if (!id) return Promise.resolve();
@@ -123,17 +125,21 @@ function Workspace() {
         <nav className="mt-2 flex gap-5" role="tablist">
           {tabs.map(([k, label]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} data-testid={`tab-${k}`}
-              className={`-mb-px border-b-2 pb-2 text-sm ${tab === k ? "border-signal font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}>{label}</button>
+              className={`-mb-px border-b-2 pb-2 text-sm transition-colors duration-200 ${tab === k || (tab === "review" && k === "overview") ? "border-signal font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}>{label}</button>
           ))}
         </nav>
       </div>
-      <DocumentsBar tender={tender} llmAvailable={!!health?.llm_available} onChange={load} />
+      {tab !== "review" && <DocumentsBar tender={tender} llmAvailable={!!health?.llm_available} onChange={load} />}
       {err && <div className="px-4 pt-2"><ErrorBox error={err} onRetry={load} /></div>}
       {toast && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-sm bg-ink px-4 py-2 text-sm text-bg shadow-lg">{toast}</div>}
       <div className="flex min-h-0 flex-1">
+        {tab === "review" && (
+          <ReviewFlow tenderId={tender.id} items={activeQueue} startAt={flowStart} refreshKey={rev}
+            onExit={() => setTab("overview")} onChanged={changed} />
+        )}
         {tab === "overview" && (
           <Overview matrix={matrix} queue={queue} onApproveAll={approveAll} onBrief={() => setTab("brief")}
-            onReview={(q) => { setTab("compare"); if (q) selectQueue(q); }}
+            onReview={(q) => { setFlowStart(Math.max(0, activeQueue.findIndex((x) => x === q))); setTab("review"); }}
             onCompare={(docId) => { setTab("compare"); const c = matrix.columns.findIndex((x) => x.document_id === docId); if (c >= 0) setPos({ r: 0, c }); }} />
         )}
         {tab === "compare" && (
