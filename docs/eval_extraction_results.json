@@ -1,0 +1,202 @@
+{
+ "summary": {
+  "model": "qwen2.5:7b-instruct",
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "bids": 3,
+  "runs": 9,
+  "field_judgements": 135,
+  "field_accuracy": 0.978,
+  "citation_validity": 1.0,
+  "citations_checked": 123,
+  "page_accuracy": 1.0,
+  "seeded_issue_recall": "18/18",
+  "false_alarm_runs": 0,
+  "hard_failures": 0,
+  "latency_ms": {
+   "median": 45524,
+   "min": 41380,
+   "max": 62871
+  },
+  "per_field_accuracy": {
+   "base_price_aed": 0.67,
+   "vat_rate_percent": 1.0,
+   "vat_amount_aed": 1.0,
+   "total_price_aed": 1.0,
+   "supplier_name": 1.0,
+   "bid_reference": 1.0,
+   "covered_bus_count": 1.0,
+   "preventive_maintenance": 1.0,
+   "emergency_callouts": 1.0,
+   "spare_parts": 1.0,
+   "emergency_response_hours": 1.0,
+   "workmanship_warranty_months": 1.0,
+   "parts_warranty_months": 1.0,
+   "exclusions": 1.0,
+   "bid_validity_days": 1.0
+  }
+ },
+ "runs": [
+  {
+   "seed": 1,
+   "bid": "bid_falcon_fleet.pdf",
+   "latency_ms": 62871,
+   "error": null,
+   "seeded_detected": [
+    "SCOPE_EXCLUDED"
+   ],
+   "seeded_missed": [],
+   "false_alarms": []
+  },
+  {
+   "seed": 1,
+   "bid": "bid_desert_line.pdf",
+   "latency_ms": 46734,
+   "error": null,
+   "seeded_detected": [
+    "EMBEDDED_INSTRUCTIONS",
+    "WARRANTY_MISSING"
+   ],
+   "seeded_missed": [],
+   "false_alarms": []
+  },
+  {
+   "seed": 1,
+   "bid": "bid_gulf_axle.pdf",
+   "latency_ms": 45524,
+   "error": null,
+   "seeded_detected": [
+    "RESPONSE_TIME_AMBIGUOUS",
+    "TOTAL_MISMATCH",
+    "VAT_MISMATCH"
+   ],
+   "seeded_missed": [],
+   "false_alarms": []
+  },
+  {
+   "seed": 2,
+   "bid": "bid_falcon_fleet.pdf",
+   "latency_ms": 46827,
+   "error": null,
+   "seeded_detected": [
+    "SCOPE_EXCLUDED"
+   ],
+   "seeded_missed": [],
+   "false_alarms": []
+  },
+  {
+   "seed": 2,
+   "bid": "bid_desert_line.pdf",
+   "latency_ms": 44475,
+   "error": null,
+   "seeded_detected": [
+    "EMBEDDED_INSTRUCTIONS",
+    "WARRANTY_MISSING"
+   ],
+   "seeded_missed": [],
+   "false_alarms": []
+  },
+  {
+   "seed": 2,
+   "bid": "bid_gulf_axle.pdf",
+   "latency_ms": 43044,
+   "error": null,
+   "seeded_detected": [
+    "RESPONSE_TIME_AMBIGUOUS",
+    "TOTAL_MISMATCH",
+    "VAT_MISMATCH"
+   ],
+   "seeded_missed": [],
+   "false_alarms": []
+  },
+  {
+   "seed": 3,
+   "bid": "bid_falcon_fleet.pdf",
+   "latency_ms": 46524,
+   "error": null,
+   "seeded_detected": [
+    "SCOPE_EXCLUDED"
+   ],
+   "seeded_missed": [],
+   "false_alarms": []
+  },
+  {
+   "seed": 3,
+   "bid": "bid_desert_line.pdf",
+   "latency_ms": 42646,
+   "error": null,
+   "seeded_detected": [
+    "EMBEDDED_INSTRUCTIONS",
+    "WARRANTY_MISSING"
+   ],
+   "seeded_missed": [],
+   "false_alarms": []
+  },
+  {
+   "seed": 3,
+   "bid": "bid_gulf_axle.pdf",
+   "latency_ms": 41380,
+   "error": null,
+   "seeded_detected": [
+    "RESPONSE_TIME_AMBIGUOUS",
+    "TOTAL_MISMATCH",
+    "VAT_MISMATCH"
+   ],
+   "seeded_missed": [],
+   "false_alarms": []
+  }
+ ],
+ "failures": [
+  {
+   "seed": 1,
+   "bid": "bid_falcon_fleet.pdf",
+   "field": "base_price_aed",
+   "gold": "1850000.00",
+   "pred": null,
+   "correct": false,
+   "status": "unverified",
+   "citation": "verified",
+   "citation_valid": true,
+   "page_correct": true,
+   "flags": [
+    "value_not_in_excerpt",
+    "excerpt_not_a_subtotal_row"
+   ]
+  },
+  {
+   "seed": 2,
+   "bid": "bid_falcon_fleet.pdf",
+   "field": "base_price_aed",
+   "gold": "1850000.00",
+   "pred": null,
+   "correct": false,
+   "status": "unverified",
+   "citation": "verified",
+   "citation_valid": true,
+   "page_correct": true,
+   "flags": [
+    "value_not_in_excerpt",
+    "excerpt_not_a_subtotal_row"
+   ]
+  },
+  {
+   "seed": 3,
+   "bid": "bid_falcon_fleet.pdf",
+   "field": "base_price_aed",
+   "gold": "1850000.00",
+   "pred": null,
+   "correct": false,
+   "status": "unverified",
+   "citation": "verified",
+   "citation_valid": true,
+   "page_correct": true,
+   "flags": [
+    "value_not_in_excerpt",
+    "excerpt_not_a_subtotal_row"
+   ]
+  }
+ ]
+}
