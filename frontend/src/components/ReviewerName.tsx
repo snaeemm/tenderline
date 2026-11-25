@@ -6,13 +6,8 @@ export default function ReviewerName() {
   return (
     <label className="flex items-center gap-2 text-xs text-muted">
       Reviewer
-      <input
-        data-testid="reviewer-name"
-        value={name}
-        onChange={(e) => setReviewer(e.target.value)}
-        placeholder="Your name"
-        className="glass w-36 rounded-full border border-line px-3 py-1.5 text-ink placeholder:text-muted focus:border-brand/60"
-      />
+      <input data-testid="reviewer-name" value={name} onChange={(e) => setReviewer(e.target.value)} placeholder="Your name"
+        className="w-36 rounded-md border border-line bg-surface px-2 py-1 text-sm text-ink placeholder:text-muted" />
     </label>
   );
 }

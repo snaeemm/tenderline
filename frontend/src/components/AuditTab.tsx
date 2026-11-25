@@ -11,7 +11,7 @@ export default function AuditTab({ tenderId, refreshKey }: { tenderId: string; r
   if (!rows) return <p className="p-6 text-muted"><Spinner /> Loading…</p>;
   return (
     <div className="overflow-auto px-6 py-5">
-      <h2 className="mb-2 text-lg font-semibold">Audit log</h2>
+      <h2 className="mb-1 text-lg font-semibold">Audit log</h2><p className="mb-3 text-sm text-muted">Every upload, correction and approval, newest first.</p>
       <table className="w-full text-xs" data-testid="audit-table">
         <thead className="text-left text-muted"><tr>{["When", "Who", "Action", "Document", "Field", "Old", "New", "Reason"].map((h) => <th key={h} className="border-b border-line px-2 py-1 font-medium">{h}</th>)}</tr></thead>
         <tbody>

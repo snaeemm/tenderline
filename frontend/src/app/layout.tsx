@@ -7,13 +7,12 @@ import ReviewerName from "@/components/ReviewerName";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export const metadata: Metadata = {
-  title: "Fleet Bid Review · Supplier bid review workspace",
+  title: "Fleet Bid Review",
   description: "Portfolio prototype for evidence-backed supplier bid review. Fictional data; not affiliated with Dubai RTA.",
   icons: { icon: "/favicon.svg" },
 };
-export const viewport: Viewport = { themeColor: "#f4efe6" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
-// Applied before paint so a saved light theme doesn't flash dark.
 const themeScript = `try{var t=localStorage.getItem("fbr.theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -24,29 +23,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="flex min-h-screen flex-col">
-        <div className="aurora" aria-hidden><span /><span /><span /></div>
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-gradient-to-b from-bg to-bg/40 px-[clamp(16px,3vw,32px)] py-3 backdrop-blur-xl">
-          <Link href="/" className="flex min-w-0 items-center gap-3">
-            <Logo />
-            <div className="min-w-0">
-              <div className="font-bold tracking-tight">Fleet Bid Review</div>
-              <div className="hidden truncate text-xs text-muted sm:block">Evidence-backed supplier bid review</div>
-            </div>
+        <header className="flex items-center gap-3 border-b border-line bg-surface px-5 py-2.5">
+          <Link href="/" className="flex items-center gap-2.5 font-semibold">
+            <Logo /> Fleet Bid Review
           </Link>
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <div className="ml-auto flex items-center gap-4">
             <HealthPill />
             <ReviewerName />
             <ThemeToggle />
           </div>
         </header>
-        <main className="relative z-[1] flex min-h-0 flex-1 flex-col">{children}</main>
-        <p role="note" className="relative z-[1] px-4 py-2 text-center text-[11px] text-muted">
-          Independent portfolio prototype · fictional suppliers, bids and figures · not commissioned, endorsed or used by Dubai RTA ·
-          award decisions and supplier communications stay with the reviewer
-        </p>
+        <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+        <footer className="border-t border-line px-5 py-2 text-[11px] text-muted">
+          Portfolio prototype with fictional suppliers and figures. Not commissioned, endorsed or used by Dubai RTA.
+          Award decisions and supplier communications stay with the reviewer.
+        </footer>
       </body>
     </html>
   );

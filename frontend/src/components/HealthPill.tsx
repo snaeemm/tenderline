@@ -13,15 +13,10 @@ export default function HealthPill() {
     const t = setInterval(load, 15000);
     return () => { live = false; clearInterval(t); };
   }, []);
-  if (err) return <span className="rounded-full border border-crit/50 bg-crit-soft px-3 py-1 text-xs text-crit">API offline</span>;
+  const dot = (c: string) => <span className={`inline-block h-2 w-2 rounded-full ${c}`} />;
+  if (err) return <span className="flex items-center gap-1.5 text-xs text-crit">{dot("bg-crit")}API offline</span>;
   if (!h) return null;
-  return h.llm_available ? (
-    <span className="flex items-center gap-1.5 rounded-full border border-ok/40 bg-ok-soft px-3 py-1 text-xs text-ok" title={`${h.llm_provider}: ${h.model}`}>
-      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ok" />Model online · {h.model}
-    </span>
-  ) : (
-    <span className="rounded-full border border-warn/50 bg-warn-soft px-3 py-1 text-xs text-warn" title="Start Ollama with `ollama serve`">
-      Model offline · precomputed demo + manual review
-    </span>
-  );
+  return h.llm_available
+    ? <span className="flex items-center gap-1.5 text-xs text-muted" title={`${h.llm_provider}: ${h.model}`}>{dot("bg-ok")}Local model ready</span>
+    : <span className="flex items-center gap-1.5 text-xs text-warn" title="Start Ollama with `ollama serve`">{dot("bg-warn")}Model offline: manual review only</span>;
 }

@@ -1,15 +1,23 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { API, api, aed, formatValue, MONEY_FIELDS, SOURCE_LABEL, type AuditEntry, type DocDetail } from "@/lib/api";
+import { API, api, aed, formatValue, MONEY_FIELDS, type AuditEntry, type DocDetail } from "@/lib/api";
 import { useReviewer } from "@/lib/reviewer";
-import { Badge, Button, ErrorBox, Spinner, statusTone } from "./ui";
+import { Button, ErrorBox, Spinner, STATUS_TEXT } from "./ui";
 
 type Box = { x: number; y: number; w: number; h: number };
+function flagText(flags: string[]): string {
+  if (flags.includes("evidence_is_embedded_instruction")) return "The only support for this value is an instruction hidden in the bid, so it was ignored.";
+  if (flags.includes("excerpt_not_a_subtotal_row")) return "The quoted line is not the subtotal row, so the number could not be confirmed. Check the page below.";
+  if (flags.includes("citation_not_verified")) return "The quoted text could not be found in the PDF, so the value was not accepted.";
+  if (flags.includes("multiple_response_times")) return "The bid gives more than one value here.";
+  return "";
+}
+
 const CITATION_TEXT: Record<string, string> = {
-  verified: "Excerpt found verbatim on this page",
-  wrong_page: "Excerpt found verbatim; page number corrected by the system",
-  approximate: "Excerpt matches this page approximately (fuzzy match)",
-  not_found: "Excerpt NOT found in the document; value rejected",
+  verified: "Found word-for-word on this page",
+  wrong_page: "Found word-for-word (page number corrected)",
+  approximate: "Close match on this page",
+  not_found: "Not found in the PDF",
   none: "No supporting excerpt",
 };
 
@@ -84,18 +92,19 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
   const isMoney = MONEY_FIELDS.has(field);
   const amountKey = { base_price_aed: "base", vat_amount_aed: "vat", total_price_aed: "total" }[field];
   const amount = amountKey ? ext?.amounts[amountKey] : undefined;
-  const issues = ext?.issues.filter((i) => i.field === field) ?? [];
+  // The flag sentence already explains a rejected value; don't repeat it as issue boxes.
+  const issues = ext?.issues.filter((i) => i.field === field && !(f?.flags.length && ["UNVERIFIED_VALUE", "AMOUNT_MISSING"].includes(i.code))) ?? [];
+  const rejected = f?.status === "unverified" && !f.corrected;
 
   return (
     <aside ref={panel} aria-label="Evidence" data-testid="evidence-drawer"
-      className="glass rise flex w-[560px] shrink-0 flex-col border-l border-line shadow-soft">
+      className="flex w-[460px] shrink-0 flex-col border-l border-line-strong bg-surface">
       <div className="flex items-center gap-2 border-b border-line px-4 py-2">
         <div className="min-w-0 flex-1">
           <div className="text-xs text-muted">{ext?.fields.supplier_name.effective as string ?? doc?.filename}</div>
           <h2 className="truncate font-semibold">{f?.label ?? field}</h2>
         </div>
-        <span className="text-xs text-muted"><kbd>Esc</kbd></span>
-        <Button variant="ghost" onClick={onClose} aria-label="Close evidence drawer">✕</Button>
+                <Button variant="ghost" onClick={onClose} aria-label="Close evidence drawer">✕</Button>
       </div>
       {err && <div className="p-3"><ErrorBox error={err} /></div>}
       {!doc && !err && <div className="p-4 text-muted"><Spinner /> Loading evidence…</div>}
@@ -104,46 +113,49 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
           <section className="space-y-2 border-b border-line px-4 py-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-lg font-semibold tabular" data-testid="drawer-value">
-                {f.effective == null ? <span className="text-muted">Not stated</span> : formatValue(field, String(f.effective))}
+                {f.effective != null ? formatValue(field, String(f.effective))
+                  : rejected && f.raw_value ? <>{f.raw_value} <span className="text-sm font-normal text-crit">not confirmed</span></>
+                  : <span className="text-muted">Not stated</span>}
               </span>
-              <Badge t={statusTone(f.status, f.corrected)}>{f.corrected ? "reviewer corrected" : f.status}</Badge>
-              {f.approved && <Badge t="ok">✓ approved for brief</Badge>}
-              <Badge t={ext.source === "llm" ? "ok" : "warn"}>{SOURCE_LABEL[ext.source] ?? ext.source}</Badge>
             </div>
-            {f.corrected && <div className="text-xs text-muted">Extracted from document: {f.raw_value ?? "nothing"} · by {f.reviewed_by}</div>}
-            {f.note && <div className="text-xs text-warn">Model note: {f.note}</div>}
-            {f.flags.length > 0 && <div className="flex flex-wrap gap-1">{f.flags.map((x) => <Badge key={x} t="crit">{x.replaceAll("_", " ")}</Badge>)}</div>}
-            {issues.map((i) => <div key={i.code} className={`rounded px-2 py-1 text-xs ${i.severity === "critical" ? "bg-crit-soft text-crit" : "bg-warn-soft text-warn"}`}>{i.message}</div>)}
-            {amount && (
-              <table className="w-full text-xs tabular">
+            <p className="text-sm text-muted">
+              {f.corrected ? `Corrected by ${f.reviewed_by}. The bid itself says: ${f.raw_value ?? "nothing"}.`
+                : rejected ? "" : STATUS_TEXT[f.status] ?? f.status}
+              {f.approved ? " Approved for the brief." : ""}
+            </p>
+            {!f.corrected && f.flags.length > 0 && <p className="text-sm text-crit">{flagText(f.flags)}</p>}
+            {f.note && <p className="text-sm text-muted">Note: {f.note}</p>}
+            {issues.map((i) => <p key={i.code} className={`rounded-md px-3 py-2 text-sm ${i.severity === "critical" ? "bg-crit-soft text-crit" : "bg-warn-soft text-warn"}`}>{i.message}</p>)}
+            {amount && (amount.declared || amount.calculated || amount.reviewer_corrected) && (
+              <table className="w-full text-sm tabular">
                 <tbody>
-                  <tr><td className="text-muted">Declared by supplier</td><td className="text-right">{aed(amount.declared)}</td></tr>
-                  <tr><td className="text-muted">Calculated (Decimal)</td><td className="text-right">{aed(amount.calculated)}</td></tr>
-                  <tr><td className="text-muted">Reviewer corrected</td><td className="text-right">{aed(amount.reviewer_corrected)}</td></tr>
+                  <tr><td className="text-muted">Stated in the bid</td><td className="text-right">{aed(amount.declared)}</td></tr>
+                  <tr><td className="text-muted">Calculated by the system</td><td className="text-right">{aed(amount.calculated)}</td></tr>
+                  <tr><td className="text-muted">Your correction</td><td className="text-right">{aed(amount.reviewer_corrected)}</td></tr>
                 </tbody>
               </table>
             )}
             <div className="flex flex-wrap gap-2 pt-1">
-              {!f.approved
+              {rejected ? null : !f.approved
                 ? <Button variant="primary" disabled={busy} onClick={() => act("approve")} data-testid="approve-field"
-                    title="Approve this fact for use in the brief (a)">Approve <kbd>a</kbd></Button>
+                    title="Approve this value for use in the brief (shortcut: a)">Approve</Button>
                 : <Button disabled={busy} onClick={() => act("unapprove")}>Unapprove</Button>}
-              <Button disabled={busy} onClick={() => setEditing((x) => !x)} data-testid="correct-field">Correct value <kbd>e</kbd></Button>
+              <Button disabled={busy} onClick={() => setEditing((x) => !x)} data-testid="correct-field" title="Shortcut: e">Correct value</Button>
               {f.corrected && <Button disabled={busy} onClick={() => { const r = prompt("Reason for reverting to the extracted value?"); if (r) act("revert", { reason: r }); }}>Revert</Button>}
             </div>
             {editing && (
-              <form className="space-y-2 rounded-2xl border border-brand/40 bg-brand-soft p-3"
+              <form className="space-y-2 rounded-md border border-line bg-panel p-3"
                 onSubmit={(e) => { e.preventDefault(); act("correct", { value: value.trim() || null, reason }); }}>
                 <label className="block text-xs font-medium">
                   Corrected value {isMoney && "(AED)"} <span className="font-normal text-muted">(leave empty to confirm “not stated”)</span>
                   <input autoFocus value={value} onChange={(e) => setValue(e.target.value)} data-testid="correct-value"
-                    className="mt-1 w-full rounded-xl border border-line bg-surface-solid px-3 py-1.5 tabular"
+                    className="mt-1 w-full rounded-md border border-line-strong bg-surface px-3 py-1.5 tabular"
                     placeholder={["preventive_maintenance", "emergency_callouts", "spare_parts"].includes(field) ? "included / excluded" : ""} />
                 </label>
                 <label className="block text-xs font-medium">
                   Reason (required, recorded in the audit log)
                   <textarea required value={reason} onChange={(e) => setReason(e.target.value)} rows={2} data-testid="correct-reason"
-                    className="mt-1 w-full rounded-xl border border-line bg-surface-solid px-3 py-1.5" placeholder="e.g. Subtotal row on p.3 reads 1,850,000.00" />
+                    className="mt-1 w-full rounded-md border border-line-strong bg-surface px-3 py-1.5" placeholder="e.g. Subtotal row on p.3 reads 1,850,000.00" />
                 </label>
                 <div className="flex gap-2">
                   <Button variant="primary" type="submit" disabled={busy || !reason.trim()} data-testid="save-correction">{busy && <Spinner />}Save correction</Button>
@@ -155,7 +167,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
 
           <section className="px-4 py-3">
             <div className="mb-2 flex items-center gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">Source document</h3>
+              <h3 className="text-sm font-semibold">Source</h3>
               <span className="truncate text-xs text-muted">{doc.filename}</span>
               <div className="ml-auto flex items-center gap-1 text-xs">
                 <Button className="!px-2 !py-0.5" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Previous page">‹</Button>
@@ -165,7 +177,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
               </div>
             </div>
             {f.evidence.excerpt && (
-              <blockquote className={`mb-2 rounded-r-xl border-l-4 px-3 py-2 text-xs ${f.evidence.citation === "not_found" ? "border-crit bg-crit-soft" : "border-gold bg-gold/10"}`}>
+              <blockquote className={`mb-2 border-l-4 px-3 py-2 text-xs ${f.evidence.citation === "not_found" ? "border-crit bg-crit-soft" : "border-line-strong bg-panel"}`}>
                 <div className="mb-1 text-[11px] text-muted">
                   Cited excerpt, p.{f.evidence.page} · {CITATION_TEXT[f.evidence.citation]}
                   {f.evidence.match_score != null && f.evidence.citation === "approximate" && ` (${f.evidence.match_score}%)`}
@@ -174,7 +186,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
               </blockquote>
             )}
             {!f.evidence.excerpt && <p className="mb-2 text-xs text-muted">No excerpt: the value was not found in the document. Browse the pages to confirm.</p>}
-            <div className="relative overflow-hidden rounded-xl border border-line bg-white shadow-soft">
+            <div className="relative overflow-hidden border border-line bg-white">
               {!imgLoaded && <div className="absolute inset-0 flex items-center justify-center text-muted"><Spinner /></div>}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={imgSrc} alt={`Page ${page} of ${doc.filename}`}
@@ -184,11 +196,11 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
                   style={{ left: `${b.x * 100 - 0.3}%`, top: `${b.y * 100 - 0.2}%`, width: `${b.w * 100 + 0.6}%`, height: `${b.h * 100 + 0.4}%` }} />
               ))}
             </div>
-            <p className="mt-1 text-[11px] text-muted"><kbd>[</kbd>/<kbd>]</kbd> previous/next page</p>
+            
           </section>
 
           <section className="border-t border-line px-4 py-3">
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">History for this field</h3>
+            <h3 className="mb-1 text-sm font-semibold">History</h3>
             {hist.length === 0 ? <p className="text-xs text-muted">No reviewer actions yet.</p> : (
               <ul className="space-y-1 text-xs" data-testid="field-history">
                 {hist.map((h) => (

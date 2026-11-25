@@ -3,17 +3,16 @@
 export default function ThemeToggle() {
   return (
     <button
-      aria-label="Toggle light or dark theme"
-      title="Toggle theme"
+      aria-label="Switch between light and dark theme"
       onClick={() => {
         const el = document.documentElement;
         const next = el.dataset.theme === "dark" ? "light" : "dark";
         el.dataset.theme = next;
         try { localStorage.setItem("fbr.theme", next); } catch { /* storage blocked */ }
       }}
-      className="glass rounded-full border border-line px-3 py-1.5 text-sm text-ink transition hover:-translate-y-px hover:border-brand/50"
+      className="rounded-md border border-line px-2 py-1 text-xs text-muted hover:text-ink"
     >
-      ◐
+      Theme
     </button>
   );
 }

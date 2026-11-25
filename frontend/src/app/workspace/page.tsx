@@ -11,7 +11,7 @@ import DocumentsBar from "@/components/DocumentsBar";
 import EvidenceDrawer from "@/components/EvidenceDrawer";
 import ReviewQueue from "@/components/ReviewQueue";
 import AskTab from "@/components/AskTab";
-import { Badge, ErrorBox, Spinner } from "@/components/ui";
+import { ErrorBox, Spinner } from "@/components/ui";
 
 const DERIVED_TO_FIELD: Record<string, string> = { calc_vat: "vat_amount_aed", calc_total: "total_price_aed" };
 type Tab = "compare" | "brief" | "ask" | "audit";
@@ -84,7 +84,7 @@ function Workspace() {
     if (!reviewer.trim()) { setToast("Enter your name in the Reviewer box (top right) first."); return; }
     try {
       const r = await api<{ approved: number }>(`/api/documents/${docId}/approve-verified`, { method: "POST", body: JSON.stringify({ reviewer }) });
-      setToast(`Approved ${r.approved} verified facts. Flagged, unverified and missing facts still need your decision.`);
+      setToast(`Approved ${r.approved} verified values. Values marked with a dot still need your decision.`);
       changed();
     } catch (e) { setToast((e as Error).message); }
   }
@@ -94,24 +94,30 @@ function Workspace() {
   if (err && !tender) return <div className="p-6"><ErrorBox error={err} onRetry={load} /></div>;
   if (!tender || !matrix) return <p className="p-6 text-muted"><Spinner /> Loading workspace…</p>;
 
-  const tabs: [Tab, string][] = [["compare", "Compare & review"], ["brief", "Brief & export"], ["ask", "Ask the bids"], ["audit", "Audit log"]];
+  const tabs: [Tab, string][] = [["compare", "Compare"], ["brief", "Brief & export"], ["ask", "Ask the bids"], ["audit", "Audit log"]];
+  const precomputed = tender.documents.some((d) => d.role === "bid" && d.source === "precomputed");
   return (
-    <div className="flex min-h-0 flex-1 flex-col" style={{ height: "calc(100vh - 100px)" }}>
-      <div className="flex items-center gap-3 border-b border-line px-4 py-2.5">
-        <Link href="/" className="text-xs text-muted hover:text-ink">← Workspaces</Link>
-        <h1 className="truncate font-semibold" data-testid="tender-name">{tender.name}</h1>
-        {tender.is_demo ? <Badge t="info">demo</Badge> : null}
-        {matrix.requirements.source !== "llm" && <Badge t="warn" title="Tender requirements not extracted by a live model in this session">requirements: {matrix.requirements.source}</Badge>}
-        <nav className="ml-auto flex gap-1" role="tablist">
+    <div className="flex min-h-0 flex-1 flex-col" style={{ height: "calc(100vh - 86px)" }}>
+      <div className="border-b border-line bg-surface px-4 pt-3">
+        <div className="flex items-baseline gap-3">
+          <Link href="/" className="text-sm text-muted hover:text-ink">Workspaces /</Link>
+          <h1 className="truncate text-lg font-semibold" data-testid="tender-name">{tender.name}</h1>
+        </div>
+        {precomputed && (
+          <p className="mt-1 text-xs text-muted">
+            Demo values were extracted earlier and saved, so the demo works offline. Use “Re-read with model” to run the local model again.
+          </p>
+        )}
+        <nav className="mt-2 flex gap-5" role="tablist">
           {tabs.map(([k, label]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} data-testid={`tab-${k}`}
-              className={`rounded-full border px-3.5 py-1.5 text-sm transition ${tab === k ? "bg-grad border-transparent font-semibold" : "glass border-line text-ink hover:-translate-y-px hover:border-brand/50"}`}>{label}</button>
+              className={`-mb-px border-b-2 pb-2 text-sm ${tab === k ? "border-brand font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}>{label}</button>
           ))}
         </nav>
       </div>
       <DocumentsBar tender={tender} llmAvailable={!!health?.llm_available} onChange={load} />
       {err && <div className="px-4 pt-2"><ErrorBox error={err} onRetry={load} /></div>}
-      {toast && <div role="status" className="glass fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full border border-brand/40 px-5 py-2 text-sm shadow-soft rise">{toast}</div>}
+      {toast && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-ink px-4 py-2 text-sm text-bg shadow-lg">{toast}</div>}
       <div className="flex min-h-0 flex-1">
         {tab === "compare" && (
           <>

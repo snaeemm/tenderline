@@ -81,7 +81,7 @@ def recompute(ext: BidExtraction, req: TenderRequirements | None = None) -> BidE
     for f in F.values():
         if f.status in (FieldStatus.unverified, "unverified") and not f.corrected:
             issues.append(Issue(code="UNVERIFIED_VALUE", severity="warning", field=f.name, page=f.evidence.page,
-                                message=f"{f.label}: extracted value rejected or unverified ({', '.join(f.flags)})."))
+                                message=f"{f.label}: the value could not be confirmed from the PDF. Check the page and enter it."))
     ext.amounts = amounts
     ext.issues = issues + list(ext.doc_issues)
     return ext

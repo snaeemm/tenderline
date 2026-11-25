@@ -13,8 +13,8 @@ test("open demo through exporting a reviewed brief", async ({ page }) => {
   await expect(page.getByTestId("tender-name")).toContainText("Demo");
   const grid = page.getByTestId("comparison-grid");
   await expect(grid).toContainText("Falcon Fleet Services LLC");
-  await expect(grid).toContainText("Not like-for-like: scope gap");
-  await expect(grid).toContainText("Supplier declared 117,000.00"); // Gulf Axle VAT mismatch
+  await expect(grid).toContainText("Not like-for-like");
+  await expect(grid).toContainText("Bid says 117,000.00"); // Gulf Axle VAT mismatch
   await expect(page.getByTestId("review-queue")).toContainText("VAT");
   if (shots) await page.screenshot({ path: `${shots}/1-comparison.png` });
 
@@ -48,7 +48,7 @@ test("open demo through exporting a reviewed brief", async ({ page }) => {
 
   // approve verified facts for every bid
   for (const btn of await page.getByRole("button", { name: "Approve verified facts" }).all()) await btn.click();
-  await expect(grid.getByText("✓ approved").first()).toBeVisible();
+  await expect(grid.getByLabel("approved").first()).toBeVisible();
 
   // brief
   await page.getByTestId("tab-brief").click();

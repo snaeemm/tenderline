@@ -159,7 +159,7 @@ def postprocess(raw: LLMBidExtraction, pages: list[PageText], document: str, sou
     fields = {name: _process_field(name, getattr(raw, name), pages, inj) for name in FIELD_LABELS}
     _derive_vat_rate(fields)
     doc_issues = [Issue(code="EMBEDDED_INSTRUCTIONS", severity="critical", page=f.page,
-                        message=f"Bid contains instruction-like text addressed to an automated system (ignored): \"{f.text}\"")
+                        message=f"Bid contains hidden instructions aimed at automated review. They were ignored: \"{f.text[:90]}{'…' if len(f.text) > 90 else ''}\"")
                   for f in inj]
     unreadable = [p.page for p in pages if not p.readable]
     if unreadable:

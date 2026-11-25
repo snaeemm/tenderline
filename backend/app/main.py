@@ -250,7 +250,10 @@ def review_queue(tid: str):
     items = []
     for doc, ext in _bids(tid):
         supplier = ext.fields["supplier_name"].effective or doc["filename"]
+        unverified = {i.field for i in ext.issues if i.code == "UNVERIFIED_VALUE"}
         for i in ext.issues:
+            if i.code == "AMOUNT_MISSING" and i.field in unverified:
+                continue  # same problem as the unverified value; show it once
             f = ext.fields.get(i.field) if i.field else None
             items.append({"document_id": doc["id"], "supplier": supplier, "code": i.code, "severity": i.severity,
                           "message": i.message, "field": i.field, "page": i.page or (f.evidence.page if f else None),
