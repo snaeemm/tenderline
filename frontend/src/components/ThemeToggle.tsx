@@ -6,7 +6,7 @@ export default function ThemeToggle() {
       aria-label="Switch between light and dark theme"
       onClick={() => {
         const el = document.documentElement;
-        const next = el.dataset.theme === "dark" ? "light" : "dark";
+        const next = el.dataset.theme === "light" ? "dark" : "light";
         el.dataset.theme = next;
         try { localStorage.setItem("fbr.theme", next); } catch { /* storage blocked */ }
       }}

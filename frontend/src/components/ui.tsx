@@ -4,7 +4,7 @@ const tone = {
   crit: "bg-crit-soft text-crit",
   warn: "bg-warn-soft text-warn",
   ok: "bg-ok-soft text-ok",
-  info: "bg-brand-soft text-brand",
+  info: "bg-brand-soft text-ink",
   muted: "bg-panel text-muted border border-line",
 } as const;
 export type Tone = keyof typeof tone;
@@ -22,7 +22,7 @@ export function Dot({ t, title }: { t: "crit" | "warn" | "ok" | "info"; title: s
 export function Button({ children, variant = "secondary", className = "", ...p }:
   React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" | "ghost" }) {
   const v = {
-    primary: "bg-grad border-brand hover:opacity-90",
+    primary: "bg-grad border-transparent hover:brightness-110",
     secondary: "bg-surface text-ink border-line-strong hover:bg-panel",
     danger: "bg-surface text-crit border-crit/40 hover:bg-crit-soft",
     ghost: "bg-transparent text-muted border-transparent hover:text-ink",

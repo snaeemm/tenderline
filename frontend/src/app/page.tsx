@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, type Tender, type TenderListItem } from "@/lib/api";
 import { Button, ErrorBox, Spinner } from "@/components/ui";
-import RouteArt from "@/components/RouteArt";
+import DepartureBoard from "@/components/DepartureBoard";
 
 export default function Home() {
   const router = useRouter();
@@ -33,25 +33,30 @@ export default function Home() {
 
   return (
     <div className="w-full">
-      <section className="hero-band border-b border-line">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-6 py-12 md:grid-cols-[1.1fr_1fr]">
+      <section className="hero-band relative overflow-hidden border-b border-line">
+        <div className="mx-auto max-w-6xl px-6 pb-14 pt-14">
           <div className="rise">
-            <p className="text-sm font-semibold text-signal">Supplier bid review</p>
-            <h1 className="mt-2 text-5xl font-bold uppercase leading-[0.95]">Every figure,<br />back to its page.</h1>
-            <p className="mt-4 max-w-md text-muted">
-              Read bids, check the maths, see the source. You decide.
-            </p>
-            <div className="mt-6 flex gap-2">
-              <Button variant="primary" data-testid="open-demo" onClick={() => openDemo(false)} disabled={!!busy} className="!px-5 !py-2.5 text-base">
-                {busy === "demo" && <Spinner />} Open the demo
+            <p className="mono text-xs font-bold uppercase tracking-[0.25em] text-[var(--accent)]">Bid control room</p>
+            <h1 className="mt-3 text-[clamp(34px,5.4vw,78px)] font-black uppercase leading-[0.92]">
+              Every bid is a line.<br /><span className="text-[var(--brand-red)]">Every issue,</span> a service alert.
+            </h1>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Button variant="primary" data-testid="open-demo" onClick={() => openDemo(false)} disabled={!!busy} className="!px-6 !py-3 text-base uppercase tracking-wide">
+                {busy === "demo" && <Spinner />} Board the demo →
               </Button>
-              <Button onClick={() => openDemo(true)} disabled={!!busy} title="Discard reviewer changes and start again" className="!py-2.5">
+              <Button onClick={() => openDemo(true)} disabled={!!busy} title="Discard reviewer changes and start again" className="!py-3">
                 {busy === "reset" && <Spinner />} Reset demo
               </Button>
+              <span className="mono text-xs text-muted">3 fictional bids · 3 hidden problems</span>
             </div>
-            <p className="mt-3 text-xs text-muted">Demo: 3 fictional bids, 3 hidden problems.</p>
           </div>
-          <RouteArt className="fade-in w-full max-w-[520px] justify-self-end" />
+          <div className="rise mt-10" style={{ animationDelay: "200ms" }}>
+            <DepartureBoard baseDelay={500} title="Demo · Bus depot maintenance" rows={[
+              { line: "Red", color: "#e5322d", supplier: "Falcon Fleet Services", total: "1,942,500.00", status: "Scope gap", tone: "crit" },
+              { line: "Green", color: "#1fa363", supplier: "Desert Line Mobility", total: "2,425,500.00", status: "No warranty", tone: "warn" },
+              { line: "Gold", color: "#d9a520", supplier: "Gulf Axle Technical", total: "2,257,000.00", status: "VAT error", tone: "crit", note: "calc 2,247,000.00" },
+            ]} />
+          </div>
         </div>
       </section>
 
