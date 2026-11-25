@@ -157,3 +157,62 @@ h1, h2, .display { font-family: var(--font-display); font-stretch: 118%; letter-
 .blink { animation: blink 1.2s steps(2, start) infinite; }
 @keyframes blink { to { visibility: hidden; } }
 @keyframes train { from { offset-distance: 0%; } }
+
+/* ---------------------------------------------------------------- dynamic light */
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+
+/* header: shimmering signal line */
+.nav-bar::after { background: linear-gradient(90deg, transparent, var(--brand-red) 20%, #ffb000 50%, var(--brand-red) 80%, transparent);
+  background-size: 200% 100%; animation: draw-x 1.1s cubic-bezier(.2,.8,.2,1) both, slide-bg 4s linear 1.1s infinite; }
+@keyframes slide-bg { to { background-position: -200% 0; } }
+
+/* hero: slow rotating aurora + gliding neon routes */
+.hero-aurora { position: absolute; inset: -40%; z-index: 0; pointer-events: none; filter: blur(70px); opacity: .55;
+  background: conic-gradient(from var(--angle) at 60% 40%, rgba(255,176,0,.35), rgba(255,59,48,.30), rgba(90,60,255,.18), rgba(255,176,0,.0) 70%, rgba(255,176,0,.35));
+  animation: spin 18s linear infinite; }
+:root[data-theme="light"] .hero-aurora { opacity: .35; }
+@keyframes spin { to { --angle: 360deg; } }
+.neon-routes { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .9; }
+.neon-routes path { stroke-dasharray: 140 820; stroke-width: 4; animation: glide 7s linear infinite; filter: drop-shadow(0 0 6px currentColor); }
+@keyframes glide { from { stroke-dashoffset: 960; } to { stroke-dashoffset: 0; } }
+
+/* text light sweep */
+.sweep { background: linear-gradient(100deg, var(--brand-red) 0%, var(--brand-red) 40%, #ffd27a 50%, var(--brand-red) 60%, var(--brand-red) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: sweep 5s ease-in-out infinite; }
+@keyframes sweep { 0%, 35% { background-position: 100% 0; } 65%, 100% { background-position: 0% 0; } }
+
+/* departure board: LED glow + scanline */
+.board { position: relative; isolation: isolate; }
+.board::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgba(255,207,74,.08) 48%, rgba(255,207,74,.16) 50%, transparent 52%);
+  background-size: 100% 300%; animation: scan 6s linear infinite; }
+.board::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }
+@keyframes scan { from { background-position: 0 100%; } to { background-position: 0 -200%; } }
+.flap { text-shadow: 0 0 8px rgba(255, 190, 40, .55); }
+.alert-pulse { animation: alert 2s ease-in-out infinite; }
+@keyframes alert { 50% { box-shadow: 0 0 0 4px rgba(255, 90, 79, .18), 0 0 18px rgba(255, 90, 79, .35); } }
+
+/* cards: cursor spotlight + rotating gradient border on hover */
+.spot { position: relative; isolation: isolate; }
+.spot::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 176, 0, .12), transparent 45%); }
+.spot:hover::before { opacity: 1; }
+.spot { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease; }
+.spot:hover { box-shadow: 0 0 0 1px rgba(255,176,0,.55), 0 0 36px -8px rgba(255,176,0,.5), var(--card-shadow-hover); }
+:root[data-theme="light"] .spot:hover { box-shadow: 0 0 0 1px rgba(18,18,18,.5), 0 0 36px -10px rgba(255,176,0,.6), var(--card-shadow-hover); }
+
+/* journey: flowing track + glowing train */
+.track-flow { stroke-dasharray: 3 3; animation: flow .8s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -6; } }
+.train-glow { box-shadow: 0 0 22px rgba(255,176,0,.8), -24px 0 30px -6px rgba(255,176,0,.5); }
+
+/* primary button idle shimmer */
+.bg-grad { background-size: 200% 100%; background-image: linear-gradient(100deg, #ffb000 0%, #ffcc4d 25%, #ffb000 50%, #ffcc4d 75%, #ffb000 100%); animation: slide-bg 6s linear infinite; }
+:root[data-theme="light"] .bg-grad { background-image: linear-gradient(100deg, #121212 0%, #2b2b2b 25%, #121212 50%, #2b2b2b 75%, #121212 100%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-aurora, .neon-routes, .board::before { display: none; }
+  .sweep { color: var(--brand-red); background: none; }
+}

@@ -16,11 +16,11 @@ const STATUS: Record<string, { text: string; tone: BoardRow["tone"] }> = {
 function Journey({ stations, progress }: { stations: { label: string; sub: string; cta: React.ReactNode; done: boolean }[]; progress: number }) {
   const x = (i: number) => 8 + i * 42;
   return (
-    <div className="card rounded-md border border-line p-5">
+    <div className="card spot rounded-md border border-line p-5">
       <div className="mono mb-2 text-[11px] uppercase tracking-[0.2em] text-muted">Your review route</div>
       <svg viewBox="0 0 100 14" className="h-10 w-full overflow-visible" preserveAspectRatio="none" aria-hidden>
         <line x1="8" y1="7" x2="92" y2="7" stroke="var(--border-strong)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
-        <line x1="8" y1="7" x2={8 + 84 * progress} y2="7" stroke="var(--accent)" strokeWidth="3" vectorEffect="non-scaling-stroke"
+        <line className="track-flow" x1="8" y1="7" x2={8 + 84 * progress} y2="7" stroke="var(--accent)" strokeWidth="3" vectorEffect="non-scaling-stroke"
           style={{ transition: "all 1s cubic-bezier(.2,.8,.2,1)" }} />
       </svg>
       <div className="relative -mt-[38px] h-10">
@@ -29,7 +29,7 @@ function Journey({ stations, progress }: { stations: { label: string; sub: strin
             style={{ left: `${x(i)}%` }}>{s.done && <Check size={14} strokeWidth={3.5} />}</span>
         ))}
         <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${8 + 84 * progress}%`, transition: "left 1s cubic-bezier(.2,.8,.2,1)" }} aria-hidden>
-          <span className="flex h-4 w-9 items-center justify-around rounded-full bg-[var(--accent)] px-1 shadow-[0_0_18px_rgba(255,176,0,.6)]">
+          <span className="flex h-4 w-9 items-center justify-around rounded-full bg-[var(--accent)] px-1 train-glow">
             <span className="h-1.5 w-1.5 rounded-[2px] bg-[var(--on-accent)]" /><span className="h-1.5 w-1.5 rounded-[2px] bg-[var(--on-accent)]" /><span className="h-1.5 w-1.5 rounded-[2px] bg-[var(--on-accent)]" />
           </span>
         </span>
@@ -123,7 +123,7 @@ export default function Overview({ matrix, queue, onReview, onApproveAll, onBrie
             const war = cell("workmanship_warranty_months", c.document_id)?.value;
             const st = STATUS[c.assessment.status];
             return (
-              <article key={c.document_id} className="card rise flex flex-col overflow-hidden rounded-md border border-line" style={{ animationDelay: `${400 + idx * 120}ms` }}>
+              <article key={c.document_id} className="card spot rise flex flex-col overflow-hidden rounded-md border border-line" style={{ animationDelay: `${400 + idx * 120}ms` }}>
                 <header className="flex items-center gap-3 px-4 py-3" style={{ background: color }}>
                   <span className="mono rounded-sm bg-black/25 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{LINE_NAMES[idx % LINE_NAMES.length]} line</span>
                   <h3 className="display truncate text-lg font-extrabold uppercase text-white" title={c.supplier}>{shortName(c.supplier)}</h3>

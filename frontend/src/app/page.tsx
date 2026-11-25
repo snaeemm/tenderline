@@ -34,11 +34,17 @@ export default function Home() {
   return (
     <div className="w-full">
       <section className="hero-band relative overflow-hidden border-b border-line">
-        <div className="mx-auto max-w-6xl px-6 pb-14 pt-14">
+        <div className="hero-aurora" aria-hidden />
+        <svg className="neon-routes" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden fill="none" strokeWidth="3" strokeLinecap="round">
+          <path d="M-50 480 H300 Q360 480 400 420 L520 220 Q560 160 640 160 H1250" stroke="#ff3b30" style={{ color: "#ff3b30" }} />
+          <path d="M-50 300 H500 Q560 300 600 340 L700 440 Q740 480 800 480 H1250" stroke="#ffb000" style={{ color: "#ffb000", animationDelay: "-2.5s" }} />
+          <path d="M260 -50 V180 Q260 240 320 240 H900 Q960 240 960 300 V650" stroke="#1fa363" style={{ color: "#1fa363", animationDelay: "-5s" }} />
+        </svg>
+        <div className="relative z-[1] mx-auto max-w-6xl px-6 pb-14 pt-14">
           <div className="rise">
             <p className="mono text-xs font-bold uppercase tracking-[0.25em] text-[var(--accent)]">Bid control room</p>
             <h1 className="mt-3 text-[clamp(34px,5.4vw,78px)] font-black uppercase leading-[0.92]">
-              Every bid is a line.<br /><span className="text-[var(--brand-red)]">Every issue,</span> a service alert.
+              Every bid is a line.<br /><span className="sweep">Every issue,</span> a service alert.
             </h1>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Button variant="primary" data-testid="open-demo" onClick={() => openDemo(false)} disabled={!!busy} className="!px-6 !py-3 text-base uppercase tracking-wide">

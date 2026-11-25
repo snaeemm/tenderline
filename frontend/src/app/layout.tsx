@@ -5,6 +5,7 @@ import HealthPill from "@/components/HealthPill";
 import Logo from "@/components/Logo";
 import ReviewerName from "@/components/ReviewerName";
 import ThemeToggle from "@/components/ThemeToggle";
+import Spotlight from "@/components/Spotlight";
 
 export const metadata: Metadata = {
   title: "Tenderline · Bid review",
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
       </head>
       <body className="flex min-h-screen flex-col">
+        <Spotlight />
         <header className="nav-bar flex items-center gap-4 px-5 py-3 text-white">
           <Link href="/" aria-label="Tenderline home"><Logo /></Link>
           <span className="hidden border-l border-white/20 pl-4 text-xs text-white/60 sm:inline">Supplier bid review</span>
