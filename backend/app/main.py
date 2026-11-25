@@ -298,6 +298,9 @@ def generate_brief(tid: str, use_llm: bool = True):
         b = brief_mod.generate(_bids(tid), _req(tid), llm)
     except ValueError as e:
         raise HTTPException(422, str(e))
+    except Exception as e:  # model provider refused or timed out: keep the app usable
+        logging.getLogger(__name__).warning("brief model call failed: %s", e)
+        raise HTTPException(503, "The AI model is unavailable right now. Use the template instead; it is built from the same approved facts.")
     with db.connect() as c:
         c.execute("INSERT OR REPLACE INTO briefs (tender_id, summary_md, clarifications_json, facts_json, source, generated_at, updated_at)"
                   " VALUES (?,?,?,?,?,?,?)", (tid, b["summary_md"], json.dumps(b["clarifications"]), json.dumps(b["facts"]),
@@ -358,3 +361,14 @@ def ask_bids(tid: str, body: AskIn):
         return retrieval.ask(tid, body.question)
     except ValueError as e:
         raise HTTPException(422, str(e))
+    except Exception as e:  # embeddings/model refused (e.g. account not yet verified)
+        logging.getLogger(__name__).warning("ask failed: %s", e)
+        raise HTTPException(503, "Question answering is unavailable right now (the AI service refused the request). The comparison and evidence views still work.")
+
+
+# Optional: serve the static frontend from this app (used on AWS when CloudFront is unavailable,
+# e.g. before account verification). Mounted last so every /api route wins.
+_static = Path(os.getenv("APP_ROOT", Path(__file__).resolve().parents[2])) / "static"
+if (_static / "index.html").exists():
+    from fastapi.staticfiles import StaticFiles
+    app.mount("/", StaticFiles(directory=_static, html=True), name="site")

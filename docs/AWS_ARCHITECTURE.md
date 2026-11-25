@@ -1,6 +1,13 @@
-# AWS deployment design (Phase 7, proposal, not deployed)
+# AWS deployment (Phase 7)
 
-Status: **implemented and verified locally** (CDK synth, Lambda image run in the Lambda runtime emulator). Deployed only after the account owner connects credentials.
+Status: **deployed** on 25 Nov 2026 to eu-north-1: https://6m8civ987f.execute-api.eu-north-1.amazonaws.com
+
+What happened on a brand-new Free-plan account (worth knowing before you deploy):
+- The account's organisation policy allows **only the home region** (eu-north-1). Everything else is an explicit deny. Deploy with `AWS_REGION=eu-north-1`.
+- `AWS::Budgets::Budget` is not available in CloudFormation in eu-north-1, so `deploy-aws.sh` creates the budget with the CLI.
+- New accounts have a Lambda concurrency limit of 10, so reserved concurrency (the SQLite single-writer guard) is not allowed. Acceptable for a low-traffic demo.
+- **CloudFront** and **Bedrock** are blocked until AWS verifies the account. Deployed with `USE_CDN=false`, where the Lambda serves the static export itself. The Lambda calls Bedrock in us-east-1 (`BEDROCK_REGION`); until verification it returns a 503 and the template brief is used.
+- After verification: `USE_CDN=true` (the default) redeploys with CloudFront + S3 OAC.
 
 ## Target (cheapest viable)
 ```

@@ -13,12 +13,12 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import { Platform } from "aws-cdk-lib/aws-ecr-assets";
 
-interface Props extends StackProps { budgetEmail?: string; useBedrock: boolean; bedrockModelId: string }
+interface Props extends StackProps { budgetEmail?: string; useBedrock: boolean; bedrockModelId: string; useCdn: boolean }
 
 /**
  * Cheapest viable deployment. Nothing here bills per hour:
  *   CloudFront -> S3 (static Next.js export)
- *   CloudFront /api/* -> API Gateway HTTP API -> Lambda (container, arm64, reserved concurrency 1)
+ *   CloudFront /api/* -> API Gateway HTTP API -> Lambda (container, arm64)
  *   Lambda state (SQLite + PDFs) in the same private S3 bucket; Bedrock on demand (optional)
  */
 export class TenderlineStack extends Stack {
@@ -36,11 +36,11 @@ export class TenderlineStack extends Stack {
       code: lambda.DockerImageCode.fromImageAsset(root, { file: "backend/Dockerfile.lambda", platform: Platform.LINUX_ARM64, exclude: ["frontend", "infra", "**/.venv", "backend/var", "**/node_modules", ".git"] }),
       architecture: lambda.Architecture.ARM_64,
       memorySize: 1536, timeout: Duration.seconds(180),
-      reservedConcurrentExecutions: 1, // single writer for SQLite-in-S3; also caps any runaway cost
+      // New accounts have a 10-concurrency limit, so reserved concurrency is not allowed; low-traffic demo.
       logRetention: logs.RetentionDays.ONE_WEEK,
       environment: {
         STATE_BUCKET: bucket.bucketName, DATA_DIR: "/tmp/data", APP_ROOT: "/var/task",
-        LLM_PROVIDER: props.useBedrock ? "bedrock" : "none", BEDROCK_MODEL_ID: props.bedrockModelId,
+        LLM_PROVIDER: props.useBedrock ? "bedrock" : "none", BEDROCK_MODEL_ID: props.bedrockModelId, BEDROCK_REGION: "us-east-1",
         CORS_ORIGINS: "*", LANGSMITH_TRACING: "false",
       },
     });
@@ -58,6 +58,8 @@ export class TenderlineStack extends Stack {
       defaultIntegration: new integrations.HttpLambdaIntegration("ApiIntegration", fn),
     });
 
+    let siteUrl = api.apiEndpoint;
+    if (props.useCdn) {
     // CloudFront: static site from S3 (OAC) + /api/* to the HTTP API, same origin (no CORS needed).
     const rewrite = new cloudfront.Function(this, "IndexRewrite", {
       code: cloudfront.FunctionCode.fromInline(
@@ -87,9 +89,12 @@ export class TenderlineStack extends Stack {
       destinationBucket: bucket, destinationKeyPrefix: "site", distribution: dist, distributionPaths: ["/*"],
       memoryLimit: 256,
     });
+      siteUrl = `https://${dist.distributionDomainName}`;
+    }
 
     // $5 monthly cost budget with early warnings ($1, $3) and a forecast alert at $5.
-    if (props.budgetEmail) {
+    // AWS::Budgets::Budget only exists in some regions (not eu-north-1); deploy-aws.sh creates it via the CLI there.
+    if (props.budgetEmail && this.region === "us-east-1") {
       const subscribers = [{ subscriptionType: "EMAIL", address: props.budgetEmail }];
       const n = (threshold: number, type: string) => ({ notification: { comparisonOperator: "GREATER_THAN", notificationType: type, threshold, thresholdType: "ABSOLUTE_VALUE" }, subscribers });
       new budgets.CfnBudget(this, "Budget", {
@@ -98,7 +103,7 @@ export class TenderlineStack extends Stack {
       });
     }
 
-    new CfnOutput(this, "Url", { value: `https://${dist.distributionDomainName}` });
+    new CfnOutput(this, "Url", { value: siteUrl });
     new CfnOutput(this, "ApiUrl", { value: api.apiEndpoint });
     new CfnOutput(this, "BucketName", { value: bucket.bucketName });
     new CfnOutput(this, "FunctionName", { value: fn.functionName });

@@ -64,5 +64,5 @@ cd backend && uv run python scripts/extract_samples.py   # live: refresh precomp
 - [docs/COMPARISON_RULES.md](docs/COMPARISON_RULES.md): issue and comparability rules
 - [docs/EVALUATION.md](docs/EVALUATION.md): measured accuracy, citation validity, latency, failure cases
 - [docs/DEMO.md](docs/DEMO.md): two-minute walkthrough
-- [docs/AWS_ARCHITECTURE.md](docs/AWS_ARCHITECTURE.md): proposed deployment and cost (not deployed)
+- [docs/AWS_ARCHITECTURE.md](docs/AWS_ARCHITECTURE.md): AWS deployment (live at https://6m8civ987f.execute-api.eu-north-1.amazonaws.com), cost and caveats
 - [docs/HANDOFF.md](docs/HANDOFF.md): implemented vs measured vs proposed

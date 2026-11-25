@@ -7,5 +7,7 @@ RUN uv export --frozen --no-dev --extra aws --no-hashes -o /tmp/req.txt && \
     uv pip install --system --no-cache -r /tmp/req.txt --target /var/task && rm /tmp/req.txt
 COPY backend/app ./app
 COPY data ./data
+# Static frontend (empty placeholder unless deploy-aws.sh copied frontend/out here)
+COPY backend/static ./static
 ENV APP_ROOT=/var/task HOME=/tmp
 CMD ["app.lambda_handler.handler"]
