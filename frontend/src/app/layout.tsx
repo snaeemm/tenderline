@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Portfolio prototype for evidence-backed supplier bid review. Fictional data; not affiliated with Dubai RTA.",
   icons: { icon: "/favicon.svg" },
 };
-export const viewport: Viewport = { themeColor: "#070b14" };
+export const viewport: Viewport = { themeColor: "#f4efe6" };
 
 // Applied before paint so a saved light theme doesn't flash dark.
 const themeScript = `try{var t=localStorage.getItem("fbr.theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body className="flex min-h-screen flex-col">
         <div className="aurora" aria-hidden><span /><span /><span /></div>

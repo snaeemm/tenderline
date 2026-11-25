@@ -7,7 +7,7 @@ export default function ThemeToggle() {
       title="Toggle theme"
       onClick={() => {
         const el = document.documentElement;
-        const next = el.dataset.theme === "light" ? "dark" : "light";
+        const next = el.dataset.theme === "dark" ? "light" : "dark";
         el.dataset.theme = next;
         try { localStorage.setItem("fbr.theme", next); } catch { /* storage blocked */ }
       }}
