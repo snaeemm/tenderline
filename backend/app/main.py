@@ -81,9 +81,9 @@ def _req(tid: str) -> TenderRequirements:
 @app.get("/api/health")
 def health():
     s = get_settings()
-    llm = ollama_available(s) if s.llm_provider == "ollama" else True
-    return {"status": "ok", "llm_provider": s.llm_provider,
-            "model": s.ollama_model if s.llm_provider == "ollama" else s.bedrock_model_id, "llm_available": llm}
+    from .llm import llm_available
+    model = {"ollama": s.ollama_model, "bedrock": s.bedrock_model_id}.get(s.llm_provider, "none")
+    return {"status": "ok", "llm_provider": s.llm_provider, "model": model, "llm_available": llm_available(s)}
 
 
 # ------------------------------------------------------------------ tenders & documents
@@ -148,7 +148,9 @@ async def upload(tid: str, background: BackgroundTasks, role: str = Form(...), f
         d = services.save_upload(tid, role, Path(file.filename or "upload.pdf").name, Path(tmp.name))
     finally:
         os.unlink(tmp.name)
-    background.add_task(services.process_document, d["id"])
+    from . import cloud
+    if not cloud.run_async("process", doc_id=d["id"]):
+        background.add_task(services.process_document, d["id"])
     return _doc(d["id"]) | {"extraction": None}
 
 
@@ -162,7 +164,9 @@ def reprocess(doc_id: str, background: BackgroundTasks, mode: str = "llm"):
     if mode == "llm" and not health()["llm_available"]:
         raise HTTPException(503, "Local model (Ollama) is not reachable. Start it with `ollama serve`.")
     services._set(doc_id, status="queued", error=None)
-    background.add_task(services.process_document, doc_id, mode)
+    from . import cloud
+    if not cloud.run_async("process", doc_id=doc_id, mode=mode):
+        background.add_task(services.process_document, doc_id, mode)
     with db.connect() as c:
         db.audit(c, d["tender_id"], "system", "reprocess", doc_id, new=mode)
     return {"id": doc_id, "status": "queued"}

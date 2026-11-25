@@ -1,0 +1,11 @@
+# AWS Lambda container image (arm64). Built and pushed by `cdk deploy`.
+FROM public.ecr.aws/lambda/python:3.12-arm64
+COPY --from=ghcr.io/astral-sh/uv:0.5 /uv /bin/uv
+WORKDIR /var/task
+COPY backend/pyproject.toml backend/uv.lock ./
+RUN uv export --frozen --no-dev --extra aws --no-hashes -o /tmp/req.txt && \
+    uv pip install --system --no-cache -r /tmp/req.txt --target /var/task && rm /tmp/req.txt
+COPY backend/app ./app
+COPY data ./data
+ENV APP_ROOT=/var/task HOME=/tmp
+CMD ["app.lambda_handler.handler"]

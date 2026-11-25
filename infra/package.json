@@ -1,0 +1,8 @@
+{
+  "name": "tenderline-infra",
+  "private": true,
+  "bin": { "infra": "bin/app.ts" },
+  "scripts": { "synth": "cdk synth", "deploy": "cdk deploy", "destroy": "cdk destroy" },
+  "devDependencies": { "aws-cdk": "2.1031.2", "tsx": "^4.19.0", "typescript": "^5", "@types/node": "^20" },
+  "dependencies": { "aws-cdk-lib": "2.220.0", "constructs": "^10.4.2" }
+}

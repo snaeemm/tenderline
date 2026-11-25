@@ -75,19 +75,36 @@ ASK_PROMPT = ChatPromptTemplate.from_messages([
 ])
 
 
+_MEMORY_STORES: dict[str, object] = {}
+
+
+def _chunks(docs: list[dict]):
+    chunks = []
+    for d in docs:
+        supplier = (((d.get("extraction") or {}).get("fields") or {}).get("supplier_name") or {}).get("effective") or d["filename"]
+        pages = PdfPageLoader(d["path"], {"document_id": d["id"], "filename": d["filename"], "supplier": supplier}).load()
+        chunks += SPLITTER.split_documents(pages)
+    return chunks
+
+
 def _store(tender_id: str, docs: list[dict]):
-    from langchain_chroma import Chroma
+    """Chroma (persistent) when installed; otherwise LangChain's InMemoryVectorStore (used on Lambda to keep the image small)."""
     from .llm import get_embeddings
     key = hashlib.sha1("|".join(sorted(d["sha256"] for d in docs)).encode()).hexdigest()[:10]
+    try:
+        from langchain_chroma import Chroma
+    except ImportError:
+        from langchain_core.vectorstores import InMemoryVectorStore
+        cache_key = f"{tender_id}_{key}"
+        if cache_key not in _MEMORY_STORES:
+            store = InMemoryVectorStore(embedding=get_embeddings())
+            store.add_documents(_chunks(docs))
+            _MEMORY_STORES[cache_key] = store
+        return _MEMORY_STORES[cache_key]
     store = Chroma(collection_name=f"t{tender_id}_{key}_v3", embedding_function=get_embeddings(),
                    persist_directory=str(db.DATA_DIR / "chroma"))
     if not store.get(limit=1)["ids"]:  # build once per (tender, document set)
-        chunks = []
-        for d in docs:
-            supplier = (((d.get("extraction") or {}).get("fields") or {}).get("supplier_name") or {}).get("effective") or d["filename"]
-            pages = PdfPageLoader(d["path"], {"document_id": d["id"], "filename": d["filename"], "supplier": supplier}).load()
-            chunks += SPLITTER.split_documents(pages)
-        store.add_documents(chunks)
+        store.add_documents(_chunks(docs))
     return store
 
 
@@ -100,7 +117,11 @@ def ask(tender_id: str, question: str, llm=None, k_per_bid: int = 3) -> dict:
         raise ValueError("No processed bids in this workspace")
     t0 = time.perf_counter()
     store = _store(tender_id, docs)
-    retrievers = {d["id"]: store.as_retriever(search_kwargs={"k": k_per_bid, "filter": {"document_id": d["id"]}}) for d in docs}
+    def _filter(doc_id: str):
+        if store.__class__.__name__ == "InMemoryVectorStore":
+            return lambda doc: doc.metadata.get("document_id") == doc_id
+        return {"document_id": doc_id}
+    retrievers = {d["id"]: store.as_retriever(search_kwargs={"k": k_per_bid, "filter": _filter(d["id"])}) for d in docs}
 
     retrieve = RunnableParallel({doc_id: (RunnableLambda(lambda x: x["question"]) | r) for doc_id, r in retrievers.items()})
     by_doc = retrieve.invoke({"question": question})

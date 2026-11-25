@@ -16,10 +16,16 @@ dependencies = [
   "uvicorn[standard]>=0.54.0",
   "python-multipart>=0.0.34",
   "httpx>=0.28.1",
-  "langchain-chroma>=1.2.0",
+  "mangum>=0.22.0",
+  "boto3>=1.44.11",
 ]
 [project.optional-dependencies]
-aws = ["langchain-aws>=0.2"]
+aws = [
+    "langchain-aws>=0.2",
+]
+chroma = [
+    "langchain-chroma>=1.2.0",
+]
 [dependency-groups]
 dev = ["pytest>=8"]
 [tool.pytest.ini_options]

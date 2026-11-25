@@ -94,7 +94,8 @@ def process_document(doc_id: str, mode: str = "auto") -> None:
     _set(doc_id, status="processing", error=None)
     path, digest = Path(doc["path"]), doc["sha256"]
     s = get_settings()
-    llm_ok = s.llm_provider != "ollama" or ollama_available(s)
+    from .llm import llm_available
+    llm_ok = llm_available(s)
     try:
         if doc["role"] == "tender":
             req = None

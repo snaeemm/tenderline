@@ -20,10 +20,10 @@ def get_chat_model(settings: Settings | None = None) -> BaseChatModel:
         return ChatOllama(model=s.ollama_model, base_url=s.ollama_base_url, temperature=0, seed=42,
                           num_ctx=8192, client_kwargs={"timeout": s.llm_timeout_s})
     if s.llm_provider == "bedrock":
-        from langchain_aws import ChatBedrock  # optional dependency: `uv sync --extra aws`
+        # Converse API: one interface for Nova, Claude, Llama etc., with tool-based structured output.
+        from langchain_aws import ChatBedrockConverse  # optional dependency: `uv sync --extra aws`
 
-        return ChatBedrock(model_id=s.bedrock_model_id, region_name=s.aws_region,
-                           model_kwargs={"temperature": 0})
+        return ChatBedrockConverse(model=s.bedrock_model_id, region_name=s.aws_region, temperature=0)
     raise ValueError(f"Unknown LLM_PROVIDER: {s.llm_provider!r}")
 
 
@@ -36,8 +36,15 @@ def get_embeddings(settings: Settings | None = None) -> Embeddings:
     if s.llm_provider == "bedrock":
         from langchain_aws import BedrockEmbeddings
 
-        return BedrockEmbeddings(region_name=s.aws_region)
+        return BedrockEmbeddings(model_id=s.bedrock_embed_model_id, region_name=s.aws_region)
     raise ValueError(f"Unknown LLM_PROVIDER: {s.llm_provider!r}")
+
+
+def llm_available(settings: Settings | None = None) -> bool:
+    s = settings or get_settings()
+    if s.llm_provider == "ollama":
+        return ollama_available(s)
+    return s.llm_provider == "bedrock"
 
 
 def ollama_available(settings: Settings | None = None) -> bool:
