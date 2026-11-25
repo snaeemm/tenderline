@@ -11,10 +11,11 @@ import DocumentsBar from "@/components/DocumentsBar";
 import EvidenceDrawer from "@/components/EvidenceDrawer";
 import ReviewQueue from "@/components/ReviewQueue";
 import AskTab from "@/components/AskTab";
+import Overview from "@/components/Overview";
 import { ErrorBox, Spinner } from "@/components/ui";
 
 const DERIVED_TO_FIELD: Record<string, string> = { calc_vat: "vat_amount_aed", calc_total: "total_price_aed" };
-type Tab = "compare" | "brief" | "ask" | "audit";
+type Tab = "overview" | "compare" | "brief" | "ask" | "audit";
 
 function Workspace() {
   const id = useSearchParams().get("id");
@@ -26,7 +27,7 @@ function Workspace() {
   const [err, setErr] = useState<string | null>(null);
   const [pos, setPos] = useState<Pos | null>(null);
   const [drawer, setDrawer] = useState<{ docId: string; field: string } | null>(null);
-  const [tab, setTab] = useState<Tab>("compare");
+  const [tab, setTab] = useState<Tab>("overview");
   const [rev, setRev] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -80,6 +81,17 @@ function Workspace() {
     return () => window.removeEventListener("keydown", onKey);
   }, [activeQueue, queue, drawer, selectQueue, tab]);
 
+  async function approveAll() {
+    if (!reviewer.trim()) { setToast("Enter your name in the Reviewer box (top right) first."); return; }
+    let n = 0;
+    for (const c of matrix?.columns ?? []) {
+      const r = await api<{ approved: number }>(`/api/documents/${c.document_id}/approve-verified`, { method: "POST", body: JSON.stringify({ reviewer }) }).catch(() => ({ approved: 0 }));
+      n += r.approved;
+    }
+    setToast(`Approved ${n} verified values. Flagged values still need your decision.`);
+    changed();
+  }
+
   async function approveVerified(docId: string) {
     if (!reviewer.trim()) { setToast("Enter your name in the Reviewer box (top right) first."); return; }
     try {
@@ -94,14 +106,14 @@ function Workspace() {
   if (err && !tender) return <div className="p-6"><ErrorBox error={err} onRetry={load} /></div>;
   if (!tender || !matrix) return <p className="p-6 text-muted"><Spinner /> Loading workspace…</p>;
 
-  const tabs: [Tab, string][] = [["compare", "Compare"], ["brief", "Brief & export"], ["ask", "Ask the bids"], ["audit", "Audit log"]];
+  const tabs: [Tab, string][] = [["overview", "Overview"], ["compare", "Compare in detail"], ["brief", "Brief & export"], ["ask", "Ask the bids"], ["audit", "Audit log"]];
   const precomputed = tender.documents.some((d) => d.role === "bid" && d.source === "precomputed");
   return (
     <div className="flex min-h-0 flex-1 flex-col" style={{ height: "calc(100vh - 86px)" }}>
       <div className="border-b border-line bg-surface px-4 pt-3">
         <div className="flex items-baseline gap-3">
           <Link href="/" className="text-sm text-muted hover:text-ink">Workspaces /</Link>
-          <h1 className="truncate text-lg font-semibold" data-testid="tender-name">{tender.name}</h1>
+          <h1 className="truncate text-2xl font-semibold uppercase" data-testid="tender-name">{tender.name}</h1>
         </div>
         {precomputed && (
           <p className="mt-1 text-xs text-muted">
@@ -111,14 +123,19 @@ function Workspace() {
         <nav className="mt-2 flex gap-5" role="tablist">
           {tabs.map(([k, label]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} data-testid={`tab-${k}`}
-              className={`-mb-px border-b-2 pb-2 text-sm ${tab === k ? "border-brand font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}>{label}</button>
+              className={`-mb-px border-b-2 pb-2 text-sm ${tab === k ? "border-signal font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}>{label}</button>
           ))}
         </nav>
       </div>
       <DocumentsBar tender={tender} llmAvailable={!!health?.llm_available} onChange={load} />
       {err && <div className="px-4 pt-2"><ErrorBox error={err} onRetry={load} /></div>}
-      {toast && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-ink px-4 py-2 text-sm text-bg shadow-lg">{toast}</div>}
+      {toast && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-sm bg-ink px-4 py-2 text-sm text-bg shadow-lg">{toast}</div>}
       <div className="flex min-h-0 flex-1">
+        {tab === "overview" && (
+          <Overview matrix={matrix} queue={queue} onApproveAll={approveAll} onBrief={() => setTab("brief")}
+            onReview={(q) => { setTab("compare"); if (q) selectQueue(q); }}
+            onCompare={(docId) => { setTab("compare"); const c = matrix.columns.findIndex((x) => x.document_id === docId); if (c >= 0) setPos({ r: 0, c }); }} />
+        )}
         {tab === "compare" && (
           <>
             <ReviewQueue items={queue} onSelect={selectQueue} activeKey={drawer ? `${drawer.docId}:${drawer.field}` : null} />

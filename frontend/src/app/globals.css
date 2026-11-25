@@ -1,50 +1,57 @@
 @import "tailwindcss";
 
-/* Plain, document-like styling: solid surfaces, one accent, thin borders.
-   Colour is reserved for meaning (issue / needs check / ok), not decoration. */
 :root {
-  --bg: #f5f5f2;
+  /* Tenderline: transport-signage palette. Navy carries the brand; signal red is the brand mark only.
+     Status colours are always paired with an icon or word, never colour alone. */
+  --bg: #f3f4f6;
   --surface: #ffffff;
-  --surface-2: #fafaf8;
-  --border: #e2e2dd;
-  --border-strong: #c9c9c2;
-  --text: #1c1d1f;
-  --muted: #66686d;
-  --accent: #24508f;
-  --accent-soft: #eaf0f8;
+  --surface-2: #f8f9fb;
+  --border: #dde1e7;
+  --border-strong: #b9c0ca;
+  --text: #0b1b33;
+  --muted: #5a6577;
+  --accent: #0b2a55;          /* navy: primary actions, links */
+  --accent-soft: #e8eef7;
+  --brand-red: #d7261e;       /* logo + active indicator only */
+  --nav: #0b1b33;             /* top bar */
   --danger: #b42318;
-  --danger-soft: #fcebea;
-  --warn: #9a5b00;
-  --warn-soft: #fdf3e2;
-  --ok: #2f7d4f;
-  --ok-soft: #e9f4ee;
-  --hl: rgba(255, 196, 0, 0.38);
+  --danger-soft: #fdecea;
+  --warn: #a35a00;
+  --warn-soft: #fff4e0;
+  --ok: #1d7a46;
+  --ok-soft: #e7f5ec;
+  --hl: rgba(255, 200, 0, 0.42);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #161719;
-  --surface: #1e1f22;
-  --surface-2: #232428;
-  --border: #303236;
-  --border-strong: #44474c;
-  --text: #e7e7e4;
-  --muted: #9b9da2;
-  --accent: #8fb0e6;
-  --accent-soft: #24304a;
-  --danger: #f08a80;
-  --danger-soft: #3a2224;
-  --warn: #e2b25c;
-  --warn-soft: #362c1b;
-  --ok: #7cc89a;
-  --ok-soft: #1f3127;
-  --hl: rgba(255, 196, 0, 0.35);
+  --bg: #0a1220;
+  --surface: #111b2c;
+  --surface-2: #152137;
+  --border: #22314a;
+  --border-strong: #34476a;
+  --text: #e9eef6;
+  --muted: #98a6bb;
+  --accent: #9cc0ff;
+  --accent-soft: #1b2b47;
+  --brand-red: #ff4d43;
+  --nav: #060d18;
+  --danger: #ff8a80;
+  --danger-soft: #3a1d22;
+  --warn: #f2b45a;
+  --warn-soft: #34281a;
+  --ok: #6fd39b;
+  --ok-soft: #173326;
+  --hl: rgba(255, 200, 0, 0.35);
   color-scheme: dark;
 }
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme inline {
-  --font-sans: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", sans-serif;
+  --color-signal: var(--brand-red);
+  --color-nav: var(--nav);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --color-bg: var(--bg);
   --color-bg2: var(--surface);
@@ -80,3 +87,5 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 
 kbd { font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--border); border-radius: 4px;
   padding: 0 4px; background: var(--surface-2); color: var(--muted); }
+
+h1, h2, .display { font-family: var(--font-display); letter-spacing: 0.01em; }

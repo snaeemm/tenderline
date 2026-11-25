@@ -35,7 +35,7 @@ export default function Home() {
       <h1 className="text-xl font-semibold">Tender workspaces</h1>
       <p className="mt-1 text-muted">Review supplier bids side by side. Every figure links back to the page it came from.</p>
 
-      <section className="mt-6 rounded-lg border border-line bg-surface p-5">
+      <section className="mt-6 rounded-sm border border-line bg-surface p-5">
         <h2 className="font-semibold">Demo: bus depot maintenance package</h2>
         <p className="mt-1 text-sm text-muted">
           A fictional tender and three bids. One leaves out emergency call-outs, one has no warranty terms, and one has a
@@ -51,12 +51,12 @@ export default function Home() {
         </div>
       </section>
 
-      <form onSubmit={create} className="mt-4 rounded-lg border border-line bg-surface p-5">
+      <form onSubmit={create} className="mt-4 rounded-sm border border-line bg-surface p-5">
         <h2 className="font-semibold">New workspace</h2>
         <p className="mt-1 text-sm text-muted">Create a workspace, then upload a tender brief and supplier bids as PDFs.</p>
         <div className="mt-4 flex max-w-lg gap-2">
           <input required minLength={3} value={name} onChange={(e) => setName(e.target.value)} placeholder="Tender name or reference"
-            className="flex-1 rounded-md border border-line-strong bg-surface px-3 py-1.5" />
+            className="flex-1 rounded-sm border border-line-strong bg-surface px-3 py-1.5" />
           <Button type="submit" disabled={!!busy || name.length < 3}>{busy === "create" && <Spinner />} Create</Button>
         </div>
       </form>
@@ -64,7 +64,7 @@ export default function Home() {
       {err && <div className="mt-4"><ErrorBox error={err} onRetry={() => { setErr(null); load(); }} /></div>}
 
       <h2 className="mt-8 mb-2 font-semibold">Saved workspaces</h2>
-      <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+      <ul className="divide-y divide-line rounded-sm border border-line bg-surface">
         {tenders === null && !err && <li className="p-4 text-muted"><Spinner /> Loading…</li>}
         {tenders?.length === 0 && <li className="p-4 text-muted">None yet.</li>}
         {tenders?.map((t) => (

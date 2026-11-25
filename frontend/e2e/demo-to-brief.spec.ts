@@ -11,6 +11,8 @@ test("open demo through exporting a reviewed brief", async ({ page }) => {
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Reset demo" }).click();
   await expect(page.getByTestId("tender-name")).toContainText("Demo");
+  await expect(page.getByTestId("overview-cards")).toContainText("Not like-for-like");
+  await page.getByTestId("tab-compare").click();
   const grid = page.getByTestId("comparison-grid");
   await expect(grid).toContainText("Falcon Fleet Services LLC");
   await expect(grid).toContainText("Not like-for-like");

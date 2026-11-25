@@ -10,7 +10,7 @@ export default function ThemeToggle() {
         el.dataset.theme = next;
         try { localStorage.setItem("fbr.theme", next); } catch { /* storage blocked */ }
       }}
-      className="rounded-md border border-line px-2 py-1 text-xs text-muted hover:text-ink"
+      className="rounded-sm border border-white/25 px-2 py-1 text-xs text-white/70 hover:text-white"
     >
       Theme
     </button>

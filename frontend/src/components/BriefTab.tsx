@@ -57,7 +57,7 @@ export default function BriefTab({ tenderId, llmAvailable }: { tenderId: string;
       {busy === "llm" && <p className="text-xs text-brand"><Spinner /> Drafting with the local model, typically 30 to 90 seconds…</p>}
       {err && <ErrorBox error={err} />}
       {warnings.length > 0 && (
-        <div role="alert" className="rounded-md border border-crit/40 bg-crit-soft p-3 text-xs text-crit">
+        <div role="alert" className="rounded-sm border border-crit/40 bg-crit-soft p-3 text-xs text-crit">
           The draft contains figures that are not among the approved facts: <b>{warnings.join(", ")}</b>. Check and edit before export.
         </div>
       )}
@@ -66,7 +66,7 @@ export default function BriefTab({ tenderId, llmAvailable }: { tenderId: string;
           <label className="block">
             <span className="text-sm font-semibold">Summary</span>
             <textarea value={summary} onChange={(e) => { setSummary(e.target.value); setSaved(false); }} rows={16} data-testid="brief-summary"
-              className="mt-1 w-full rounded-md border border-line-strong bg-surface p-3 font-mono text-[13px] leading-relaxed" />
+              className="mt-1 w-full rounded-sm border border-line-strong bg-surface p-3 font-mono text-[13px] leading-relaxed" />
           </label>
           <div>
             <span className="text-sm font-semibold">Questions for suppliers (drafts, not sent)</span>
@@ -74,20 +74,20 @@ export default function BriefTab({ tenderId, llmAvailable }: { tenderId: string;
             {clar.map((c, i) => (
               <label key={c.document_id} className="mt-2 block">
                 <span className="text-sm font-medium">{c.supplier}</span>
-                <textarea value={c.body} rows={9} className="mt-1 w-full rounded-md border border-line-strong bg-surface p-3 font-mono text-[13px]"
+                <textarea value={c.body} rows={9} className="mt-1 w-full rounded-sm border border-line-strong bg-surface p-3 font-mono text-[13px]"
                   onChange={(e) => { const n = [...clar]; n[i] = { ...c, body: e.target.value }; setClar(n); setSaved(false); }} />
               </label>
             ))}
           </div>
           <div className="flex gap-2 border-t border-line pt-3">
-            <a className={`rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white dark:text-bg ${!saved ? "pointer-events-none opacity-50" : ""}`}
+            <a className={`rounded-sm bg-brand px-3 py-1.5 text-sm font-medium text-white dark:text-bg ${!saved ? "pointer-events-none opacity-50" : ""}`}
               href={`${API}/api/tenders/${tenderId}/export/brief.md`} data-testid="export-brief" download>Export brief (.md)</a>
-            <a className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-sm font-medium" href={`${API}/api/tenders/${tenderId}/export/comparison.csv`} download data-testid="export-csv">Export comparison (.csv)</a>
+            <a className="rounded-sm border border-line-strong bg-surface px-3 py-1.5 text-sm font-medium" href={`${API}/api/tenders/${tenderId}/export/comparison.csv`} download data-testid="export-csv">Export comparison (.csv)</a>
             {!saved && <span className="self-center text-xs text-warn">Save edits before exporting.</span>}
           </div>
         </>
       )}
-      {!brief && !err && <p className="rounded-md border border-dashed border-line-strong p-8 text-center text-muted">No brief yet. Approve values in the Compare tab, then create a draft here.</p>}
+      {!brief && !err && <p className="rounded-sm border border-dashed border-line-strong p-8 text-center text-muted">No brief yet. Approve values in the Compare tab, then create a draft here.</p>}
     </div></div>
   );
 }

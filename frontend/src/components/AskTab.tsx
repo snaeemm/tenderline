@@ -38,11 +38,11 @@ export default function AskTab({ tenderId, llmAvailable }: { tenderId: string; l
         {!llmAvailable && <ErrorBox error="Needs the local model and embeddings (Ollama). The comparison matrix and evidence drawer work without it." />}
         <form onSubmit={ask} className="flex gap-2">
           <input value={q} onChange={(e) => setQ(e.target.value)} minLength={5} data-testid="ask-input"
-            className="flex-1 rounded-md border border-line-strong bg-surface px-3 py-1.5" placeholder="Ask a question about the bids" />
+            className="flex-1 rounded-sm border border-line-strong bg-surface px-3 py-1.5" placeholder="Ask a question about the bids" />
           <Button variant="primary" type="submit" disabled={busy || !llmAvailable || q.length < 5}>{busy && <Spinner />}Ask</Button>
         </form>
         <div className="flex flex-wrap gap-1">
-          {EXAMPLES.map((x) => <button key={x} onClick={() => setQ(x)} className="rounded-md border border-line px-2 py-1 text-xs text-muted hover:text-ink">{x}</button>)}
+          {EXAMPLES.map((x) => <button key={x} onClick={() => setQ(x)} className="rounded-sm border border-line px-2 py-1 text-xs text-muted hover:text-ink">{x}</button>)}
         </div>
         {busy && <p className="text-xs text-brand"><Spinner /> Retrieving passages and asking the local model, typically 10 to 30 seconds…</p>}
         {err && llmAvailable && <ErrorBox error={err} onRetry={() => ask()} />}
@@ -50,13 +50,13 @@ export default function AskTab({ tenderId, llmAvailable }: { tenderId: string; l
           <div className="space-y-3" data-testid="ask-results">
             <p className="text-xs text-muted">{(res.latency_ms / 1000).toFixed(1)}s · {res.prompt_version} · model output: verify before relying on it</p>
             {res.answers.map((a) => (
-              <section key={a.document_id} className="rounded-md border border-line bg-surface p-4">
+              <section key={a.document_id} className="rounded-sm border border-line bg-surface p-4">
                 <h3 className="font-semibold">{a.supplier}</h3>
                 <p className="mt-1 text-sm">{a.answer}</p>
                 <ul className="mt-2 space-y-1">
                   {a.citations.map((c, i) => (
                     <li key={i}>
-                      <button onClick={() => setPreview(c)} className="w-full rounded-md border border-line bg-panel px-3 py-1.5 text-left text-xs hover:border-line-strong">
+                      <button onClick={() => setPreview(c)} className="w-full rounded-sm border border-line bg-panel px-3 py-1.5 text-left text-xs hover:border-line-strong">
                         {c.verified ? <Badge t="ok">p.{c.page} verified</Badge>
                           : <Badge t="crit">{c.citation === "embedded_instruction" ? "from embedded instruction: rejected" : "quote not found in PDF"}</Badge>}
                         <span className="ml-2">“{c.excerpt}”</span>

@@ -125,7 +125,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
             </p>
             {!f.corrected && f.flags.length > 0 && <p className="text-sm text-crit">{flagText(f.flags)}</p>}
             {f.note && <p className="text-sm text-muted">Note: {f.note}</p>}
-            {issues.map((i) => <p key={i.code} className={`rounded-md px-3 py-2 text-sm ${i.severity === "critical" ? "bg-crit-soft text-crit" : "bg-warn-soft text-warn"}`}>{i.message}</p>)}
+            {issues.map((i) => <p key={i.code} className={`rounded-sm px-3 py-2 text-sm ${i.severity === "critical" ? "bg-crit-soft text-crit" : "bg-warn-soft text-warn"}`}>{i.message}</p>)}
             {amount && (amount.declared || amount.calculated || amount.reviewer_corrected) && (
               <table className="w-full text-sm tabular">
                 <tbody>
@@ -144,18 +144,18 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
               {f.corrected && <Button disabled={busy} onClick={() => { const r = prompt("Reason for reverting to the extracted value?"); if (r) act("revert", { reason: r }); }}>Revert</Button>}
             </div>
             {editing && (
-              <form className="space-y-2 rounded-md border border-line bg-panel p-3"
+              <form className="space-y-2 rounded-sm border border-line bg-panel p-3"
                 onSubmit={(e) => { e.preventDefault(); act("correct", { value: value.trim() || null, reason }); }}>
                 <label className="block text-xs font-medium">
                   Corrected value {isMoney && "(AED)"} <span className="font-normal text-muted">(leave empty to confirm “not stated”)</span>
                   <input autoFocus value={value} onChange={(e) => setValue(e.target.value)} data-testid="correct-value"
-                    className="mt-1 w-full rounded-md border border-line-strong bg-surface px-3 py-1.5 tabular"
+                    className="mt-1 w-full rounded-sm border border-line-strong bg-surface px-3 py-1.5 tabular"
                     placeholder={["preventive_maintenance", "emergency_callouts", "spare_parts"].includes(field) ? "included / excluded" : ""} />
                 </label>
                 <label className="block text-xs font-medium">
                   Reason (required, recorded in the audit log)
                   <textarea required value={reason} onChange={(e) => setReason(e.target.value)} rows={2} data-testid="correct-reason"
-                    className="mt-1 w-full rounded-md border border-line-strong bg-surface px-3 py-1.5" placeholder="e.g. Subtotal row on p.3 reads 1,850,000.00" />
+                    className="mt-1 w-full rounded-sm border border-line-strong bg-surface px-3 py-1.5" placeholder="e.g. Subtotal row on p.3 reads 1,850,000.00" />
                 </label>
                 <div className="flex gap-2">
                   <Button variant="primary" type="submit" disabled={busy || !reason.trim()} data-testid="save-correction">{busy && <Spinner />}Save correction</Button>

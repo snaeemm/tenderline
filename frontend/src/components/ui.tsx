@@ -22,13 +22,13 @@ export function Dot({ t, title }: { t: "crit" | "warn" | "ok" | "info"; title: s
 export function Button({ children, variant = "secondary", className = "", ...p }:
   React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" | "ghost" }) {
   const v = {
-    primary: "bg-brand text-white dark:text-bg border-brand hover:opacity-90",
+    primary: "bg-grad border-brand hover:opacity-90",
     secondary: "bg-surface text-ink border-line-strong hover:bg-panel",
     danger: "bg-surface text-crit border-crit/40 hover:bg-crit-soft",
     ghost: "bg-transparent text-muted border-transparent hover:text-ink",
   }[variant];
   return (
-    <button {...p} className={`inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${v} ${className}`}>
+    <button {...p} className={`inline-flex items-center justify-center gap-1.5 rounded-sm border px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${v} ${className}`}>
       {children}
     </button>
   );
@@ -40,7 +40,7 @@ export function Spinner() {
 
 export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-md border border-crit/30 bg-crit-soft p-3 text-sm text-crit">
+    <div role="alert" className="flex items-start gap-3 rounded-sm border border-crit/30 bg-crit-soft p-3 text-sm text-crit">
       <span className="flex-1">{error}</span>
       {onRetry && <Button onClick={onRetry} variant="danger">Retry</Button>}
     </div>
