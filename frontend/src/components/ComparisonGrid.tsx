@@ -1,57 +1,68 @@
 "use client";
+import { Check, X, CircleHelp } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { aed, formatValue, type Cell, type Matrix } from "@/lib/api";
-import { Dot } from "./ui";
+import { avatarColor, LINE_NAMES, shortName } from "@/lib/issues";
 
 export type Pos = { r: number; c: number };
 
-const ASSESS: Record<string, { t: "crit" | "warn" | "ok" | "info"; text: string }> = {
-  not_comparable: { t: "crit", text: "Not like-for-like: scope missing" },
-  clarify: { t: "warn", text: "Needs clarification before comparing" },
-  comparable_with_questions: { t: "info", text: "Same scope, some questions open" },
-  comparable: { t: "ok", text: "Comparable on same scope" },
+const STATUS: Record<string, { text: string; cls: string }> = {
+  not_comparable: { text: "Scope gap", cls: "bg-crit-soft text-crit" },
+  clarify: { text: "Clarify", cls: "bg-warn-soft text-warn" },
+  comparable_with_questions: { text: "Same scope", cls: "bg-ok-soft text-ok" },
+  comparable: { text: "On track", cls: "bg-ok-soft text-ok" },
 };
+const SCOPE = new Set(["preventive_maintenance", "emergency_callouts", "spare_parts"]);
+const NUMERIC = new Set(["covered_bus_count", "emergency_response_hours", "workmanship_warranty_months", "parts_warranty_months",
+  "bid_validity_days", "base_price_aed", "vat_rate_percent", "vat_amount_aed", "total_price_aed", "bid_reference"]);
+const UNIT: Record<string, string> = { emergency_response_hours: "h", workmanship_warranty_months: " mo", parts_warranty_months: " mo", bid_validity_days: " days" };
 
 function CellView({ cell, field }: { cell: Cell; field: string }) {
   if (cell.status === "calculated") {
     return (
-      <div className="tabular">
-        <div className={cell.mismatch ? "font-semibold text-crit" : ""}>{aed(cell.value)}</div>
-        {cell.mismatch && <div className="text-xs text-crit">Bid says {aed(cell.declared)}</div>}
+      <div className="mono">
+        <div className={`text-[15px] font-bold ${cell.mismatch ? "text-crit" : "text-muted"}`}>{aed(cell.value)}</div>
+        {cell.mismatch && <div className="text-[11px] text-crit">Bid says {aed(cell.declared)}</div>}
       </div>
     );
   }
-  const issue = (cell.issue_codes?.length ?? 0) > 0;
   const rejected = cell.status === "unverified" && !cell.corrected;
   const missing = cell.value == null && cell.status === "missing" && !cell.corrected;
-  const unclear = cell.status === "ambiguous" && !cell.corrected;
+  const issue = (cell.issue_codes?.length ?? 0) > 0 && !cell.corrected;
 
-  let text: React.ReactNode = formatValue(field, cell.value);
-  if (rejected) text = <span className="text-muted">Needs checking</span>;
-  else if (missing) text = <span className="text-muted">Not stated</span>;
-  else if (cell.value == null && cell.raw_value) text = <span className="text-sm">“{cell.raw_value}”</span>;
-
-  const dot = rejected || (issue && !cell.corrected) ? <Dot t="crit" title={rejected ? "Extracted value rejected" : "Has an issue"} />
-    : missing || unclear ? <Dot t="warn" title={missing ? "Not stated in bid" : "Unclear in bid"} /> : null;
+  let body: React.ReactNode;
+  if (SCOPE.has(field) && !rejected) {
+    const v = cell.value;
+    body = v === "included" ? <span className="flex items-center gap-1.5 font-semibold text-ok"><Check size={15} strokeWidth={3} />Included</span>
+      : v === "excluded" ? <span className="flex items-center gap-1.5 font-bold text-crit"><X size={15} strokeWidth={3} />Excluded</span>
+      : <span className="flex items-center gap-1.5 font-semibold text-warn"><CircleHelp size={15} />Not stated</span>;
+  } else if (rejected) body = <span className="font-semibold text-crit">Needs checking</span>;
+  else if (missing) body = <span className="font-semibold text-warn">Not stated</span>;
+  else if (cell.value == null && cell.raw_value) body = <span className="text-sm text-warn">“{cell.raw_value}”</span>;
+  else body = (
+    <span className={NUMERIC.has(field) ? "mono text-[15px] font-bold" : field === "exclusions" ? "line-clamp-2 text-sm" : "font-medium"}>
+      {formatValue(field, cell.value)}{UNIT[field] && cell.value != null ? UNIT[field] : ""}
+    </span>
+  );
 
   return (
     <div className="flex items-start gap-2">
-      <div className="mt-[7px] w-2">{dot}</div>
-      <div className={`min-w-0 flex-1 tabular ${field === "exclusions" ? "line-clamp-2 text-sm" : ""}`}>
-        {text}
-        {cell.corrected && <span className="ml-1.5 text-xs text-brand">edited</span>}
+      <div className="min-w-0 flex-1">
+        {body}
+        {cell.corrected && <span className="mono ml-2 rounded-sm bg-brand-soft px-1 text-[10px] font-bold uppercase text-[var(--accent)]">edited</span>}
       </div>
-      <div className="flex shrink-0 items-center gap-1.5 pt-0.5 text-xs text-muted">
-        {cell.page && !cell.corrected ? <span>p.{cell.page}</span> : null}
-        {cell.approved && <span className="text-ok" title="Approved for the brief" aria-label="approved">✓</span>}
+      <div className="flex shrink-0 items-center gap-1">
+        {issue && <span className="h-2 w-2 rounded-full bg-crit shadow-[0_0_8px_var(--danger)]" title="Has a service alert" />}
+        {cell.page && !cell.corrected ? <span className="mono rounded-sm border border-line px-1 text-[10px] text-muted">P.{cell.page}</span> : null}
+        {cell.approved && <span className="grid h-4 w-4 place-items-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]" title="Approved for the brief" aria-label="approved"><Check size={11} strokeWidth={3.5} /></span>}
       </div>
     </div>
   );
 }
 
-export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveVerified }: {
+export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveVerified, focusDoc }: {
   matrix: Matrix; pos: Pos | null; setPos: (p: Pos) => void; onOpen: (p: Pos) => void;
-  onApproveVerified: (docId: string) => void;
+  onApproveVerified: (docId: string) => void; focusDoc?: string | null;
 }) {
   const ref = useRef<HTMLTableElement>(null);
   const nR = matrix.rows.length, nC = matrix.columns.length;
@@ -60,6 +71,10 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
     if (!pos) return;
     ref.current?.querySelector<HTMLElement>(`[data-r="${pos.r}"][data-c="${pos.c}"]`)?.focus();
   }, [pos]);
+  useEffect(() => {
+    if (!focusDoc) return;
+    ref.current?.querySelector<HTMLElement>(`th[data-col="${focusDoc}"]`)?.scrollIntoView({ inline: "center", behavior: "smooth", block: "nearest" });
+  }, [focusDoc]);
 
   function onKey(e: React.KeyboardEvent) {
     if (!pos) return;
@@ -73,36 +88,41 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
 
   if (nC === 0) return <p className="p-6 text-muted">No processed bids yet. Upload supplier bids to compare them.</p>;
   const req = matrix.requirements;
+  const reqChips = [`${req.bus_count} buses`, `≤ ${req.emergency_response_hours}h response`, `≥ ${req.min_workmanship_warranty_months} mo warranty`, `VAT ${Number(req.vat_rate_percent)}%`];
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <p className="border-b border-line px-4 py-2 text-xs text-muted">
-        Tender asks for: {req.bus_count} buses · emergency response within {req.emergency_response_hours}h ·
-        at least {req.min_workmanship_warranty_months} months warranty · VAT {Number(req.vat_rate_percent)}%.
-        <span className="ml-2">Click any value to see where it came from.</span>
-      </p>
+      <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
+        <span className="mono text-[10px] uppercase tracking-[0.2em] text-muted">Tender requires</span>
+        {reqChips.map((c) => <span key={c} className="mono rounded-sm border border-line bg-panel px-2 py-0.5 text-xs">{c}</span>)}
+        <span className="ml-auto text-xs text-muted">Click any value to see its source</span>
+      </div>
       <div className="min-h-0 flex-1 overflow-auto">
         <table ref={ref} role="grid" aria-label="Bid comparison" onKeyDown={onKey} data-testid="comparison-grid"
           className="w-full border-separate border-spacing-0">
-          <thead className="sticky top-0 z-10 bg-surface">
+          <thead className="sticky top-0 z-10">
             <tr>
-              <th className="w-52 border-b border-line-strong px-4 py-3 text-left align-bottom text-xs font-medium text-muted">Field</th>
-              {matrix.columns.map((c) => {
-                const a = ASSESS[c.assessment.status];
+              <th className="w-52 border-b border-line bg-surface px-4 py-3 text-left align-bottom">
+                <span className="mono text-[10px] uppercase tracking-[0.2em] text-muted">Field</span>
+              </th>
+              {matrix.columns.map((c, i) => {
+                const color = avatarColor(i), st = STATUS[c.assessment.status];
+                const focused = focusDoc === c.document_id;
                 return (
-                  <th key={c.document_id} className="min-w-56 border-b border-l border-line border-b-line-strong px-4 py-3 text-left align-top font-normal">
-                    <div className="font-semibold">{c.supplier}</div>
-                    <div className="mt-1 flex items-center gap-1.5 text-xs"><Dot t={a.t} title={a.text} />
-                      <span className={a.t === "crit" ? "text-crit" : a.t === "warn" ? "text-warn" : "text-muted"}>{a.text}</span></div>
-                    <div className="mt-2 text-xs text-muted">Total incl. VAT</div>
-                    <div className="tabular text-base font-semibold">AED {aed(c.effective_total)}</div>
-                    {matrix.lowest_same_scope_document_id === c.document_id &&
-                      <div className="text-xs text-muted">Lowest of the like-for-like bids</div>}
-                    <button onClick={() => onApproveVerified(c.document_id)}
-                      className="mt-2 text-xs font-medium text-brand hover:underline"
-                      title="Approve every value that was found word-for-word in the PDF and has no problems">
-                      Approve verified facts
-                    </button>
+                  <th key={c.document_id} data-col={c.document_id}
+                    className={`min-w-60 border-b border-l border-line bg-surface p-0 text-left align-top font-normal ${focused ? "shadow-[inset_0_0_0_2px_var(--accent)]" : ""}`}>
+                    <div className="flex items-center gap-2 px-4 py-2" style={{ background: color }}>
+                      <span className="mono rounded-sm bg-black/25 px-1.5 text-[10px] font-bold uppercase tracking-wider text-white">{LINE_NAMES[i % LINE_NAMES.length]}</span>
+                      <span className="display truncate text-[15px] font-extrabold uppercase text-white" title={c.supplier}>{shortName(c.supplier)}</span>
+                    </div>
+                    <div className="px-4 py-3">
+                      <span className={`mono whitespace-nowrap rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${st.cls}`}>{st.text}</span>
+                      <div className="mono mt-1.5 whitespace-nowrap text-lg font-bold text-[var(--flap-text)] [text-shadow:0_0_10px_rgba(255,190,40,.35)]">{aed(c.effective_total)}</div>
+                      <div className="mono text-[10px] uppercase tracking-wider text-muted">AED incl. VAT</div>
+                      <button onClick={() => onApproveVerified(c.document_id)}
+                        className="mt-2 flex items-center gap-1 whitespace-nowrap rounded-sm border border-[var(--accent)]/40 px-2 py-0.5 text-xs font-semibold text-[var(--accent)] transition hover:bg-brand-soft"
+                        title="Approve every value found word-for-word in the PDF with no alerts"><Check size={12} strokeWidth={3} />Approve verified facts</button>
+                    </div>
                   </th>
                 );
               })}
@@ -114,19 +134,25 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
               return [
                 header && (
                   <tr key={`g-${row.group}`}>
-                    <th colSpan={nC + 1} className="border-b border-line bg-panel px-4 pb-1.5 pt-4 text-left text-xs font-semibold text-muted">{header}</th>
+                    <th colSpan={nC + 1} className="border-b border-line bg-bg px-4 pb-2 pt-5 text-left">
+                      <span className="mono text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--accent)]">{header}</span>
+                    </th>
                   </tr>
                 ),
-                <tr key={row.field}>
-                  <th scope="row" className={`border-b border-line px-4 py-2.5 text-left align-top text-sm font-medium ${row.derived ? "font-normal text-muted" : ""}`}>{row.label}</th>
+                <tr key={row.field} className="group">
+                  <th scope="row" className={`border-b border-line bg-surface px-4 py-3 text-left align-top text-sm font-semibold group-hover:bg-panel ${row.derived ? "font-normal italic text-muted" : ""}`}>{row.label}</th>
                   {row.cells.map((cell, c) => {
                     const active = pos?.r === r && pos?.c === c;
+                    const alarm = (cell.status === "unverified" && !cell.corrected) || cell.mismatch;
                     return (
                       <td key={cell.document_id} role="gridcell" tabIndex={active || (!pos && r === 0 && c === 0) ? 0 : -1}
                         data-r={r} data-c={c} data-field={row.field} data-doc={cell.document_id} aria-selected={active}
                         onClick={() => { setPos({ r, c }); onOpen({ r, c }); }}
                         onFocus={() => !active && setPos({ r, c })}
-                        className={`cursor-pointer border-b border-l border-line px-4 py-2.5 align-top outline-none hover:bg-panel ${active ? "bg-brand-soft shadow-[inset_0_0_0_2px_var(--accent)]" : ""}`}>
+                        className={`cursor-pointer border-b border-l border-line px-4 py-3 align-top outline-none transition-colors group-hover:bg-panel
+                          ${alarm ? "bg-crit-soft" : "bg-surface"}
+                          ${active ? "!bg-brand-soft shadow-[inset_0_0_0_2px_var(--accent),0_0_24px_-6px_rgba(255,176,0,.5)]" : ""}
+                          ${focusDoc === cell.document_id && !active ? "shadow-[inset_2px_0_0_var(--accent),inset_-2px_0_0_var(--accent)]" : ""}`}>
                         <CellView cell={cell} field={row.field} />
                       </td>
                     );
@@ -137,9 +163,9 @@ export default function ComparisonGrid({ matrix, pos, setPos, onOpen, onApproveV
           </tbody>
         </table>
       </div>
-      <p className="border-t border-line px-4 py-1.5 text-[11px] text-muted">
-        Keyboard: <kbd>↑↓←→</kbd> move · <kbd>Enter</kbd> open source · <kbd>j</kbd>/<kbd>k</kbd> next item to review
-      </p>
+      <div className="mono flex gap-4 border-t border-line px-4 py-1.5 text-[10px] uppercase tracking-wider text-muted">
+        <span><kbd>↑↓←→</kbd> move</span><span><kbd>Enter</kbd> source</span><span><kbd>j</kbd>/<kbd>k</kbd> next alert</span><span><kbd>Esc</kbd> close</span>
+      </div>
     </div>
   );
 }

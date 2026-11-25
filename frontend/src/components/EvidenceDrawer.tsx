@@ -21,7 +21,7 @@ const CITATION_TEXT: Record<string, string> = {
   none: "No supporting excerpt",
 };
 
-export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChanged, refreshKey, wide = false, onActed, top }: {
+export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChanged, refreshKey, wide = false, onActed, top, color = "var(--accent)" }: {
   docId: string; field: string; tenderId: string; onClose: () => void; onChanged: () => void; refreshKey: number;
   /** Two-column layout used by the guided review flow. */
   wide?: boolean;
@@ -29,6 +29,8 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
   onActed?: (action: string) => void;
   /** Extra content rendered above the value (e.g. the issue being reviewed). */
   top?: React.ReactNode;
+  /** Supplier line colour for the header band. */
+  color?: string;
 }) {
   const reviewer = useReviewer();
   const [doc, setDoc] = useState<DocDetail | null>(null);
@@ -105,7 +107,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
 
   const history = (
             <section className="border-t border-line px-4 py-3">
-            <h3 className="mb-1 text-sm font-semibold">History</h3>
+            <h3 className="mono mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">History</h3>
             {hist.length === 0 ? <p className="text-xs text-muted">No reviewer actions yet.</p> : (
               <ul className="space-y-1 text-xs" data-testid="field-history">
                 {hist.map((h) => (
@@ -120,13 +122,13 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
 
   return (
     <aside ref={panel} aria-label="Evidence" data-testid="evidence-drawer"
-      className={wide ? "flex min-h-0 min-w-0 flex-1 flex-col" : "slide-in flex w-[460px] shrink-0 flex-col border-l border-line-strong bg-surface"}>
-      <div className={wide ? "hidden" : "flex items-center gap-2 border-b border-line px-4 py-2"}>
+      className={wide ? "flex min-h-0 min-w-0 flex-1 flex-col" : "slide-in flex w-[480px] shrink-0 flex-col border-l border-line-strong bg-surface shadow-[-20px_0_50px_-20px_rgba(0,0,0,.7)]"}>
+      <div className={wide ? "hidden" : "flex items-center gap-3 px-4 py-2.5 text-white"} style={{ background: color }}>
         <div className="min-w-0 flex-1">
-          <div className="text-xs text-muted">{ext?.fields.supplier_name.effective as string ?? doc?.filename}</div>
-          <h2 className="truncate font-semibold">{f?.label ?? field}</h2>
+          <div className="mono truncate text-[10px] font-bold uppercase tracking-[0.18em] text-white/80">{ext?.fields.supplier_name.effective as string ?? doc?.filename}</div>
+          <h2 className="display truncate text-lg font-extrabold uppercase">{f?.label ?? field}</h2>
         </div>
-                <Button variant="ghost" onClick={onClose} aria-label="Close evidence drawer">✕</Button>
+        <button onClick={onClose} aria-label="Close evidence drawer" className="grid h-8 w-8 place-items-center rounded-sm bg-black/20 text-white hover:bg-black/40">✕</button>
       </div>
       {err && <div className="p-3"><ErrorBox error={err} /></div>}
       {!doc && !err && <div className="p-4 text-muted"><Spinner /> Loading evidence…</div>}
@@ -136,7 +138,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
           {top}
           <section className={wide ? "space-y-3 px-6 py-5" : "space-y-2 border-b border-line px-4 py-3"}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`${wide ? "display text-4xl" : "text-lg"} font-semibold tabular`} data-testid="drawer-value">
+              <span className={`display ${wide ? "text-4xl" : "text-3xl"} font-extrabold tabular`} data-testid="drawer-value">
                 {f.effective != null ? formatValue(field, String(f.effective))
                   : rejected && f.raw_value ? <>{f.raw_value} <span className="text-sm font-normal text-crit">not confirmed</span></>
                   : <span className="text-muted">Not stated</span>}
@@ -151,11 +153,11 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
             {f.note && <p className="text-sm text-muted">Note: {f.note}</p>}
             {!wide && issues.map((i) => <p key={i.code} className={`rounded-sm px-3 py-2 text-sm ${i.severity === "critical" ? "bg-crit-soft text-crit" : "bg-warn-soft text-warn"}`}>{i.message}</p>)}
             {amount && (amount.declared || amount.calculated || amount.reviewer_corrected) && (
-              <table className="w-full text-sm tabular">
+              <table className="mono w-full overflow-hidden rounded-sm border border-line bg-panel text-xs [&_td]:px-3 [&_td]:py-1.5">
                 <tbody>
-                  <tr><td className="text-muted">Stated in the bid</td><td className="text-right">{aed(amount.declared)}</td></tr>
-                  <tr><td className="text-muted">Calculated by the system</td><td className="text-right">{aed(amount.calculated)}</td></tr>
-                  <tr><td className="text-muted">Your correction</td><td className="text-right">{aed(amount.reviewer_corrected)}</td></tr>
+                  <tr><td className="uppercase tracking-wider text-muted">Stated in bid</td><td className="text-right">{aed(amount.declared)}</td></tr>
+                  <tr><td className="uppercase tracking-wider text-muted">Our calculation</td><td className="text-right font-bold text-[var(--flap-text)]">{aed(amount.calculated)}</td></tr>
+                  <tr><td className="uppercase tracking-wider text-muted">Your correction</td><td className="text-right">{aed(amount.reviewer_corrected)}</td></tr>
                 </tbody>
               </table>
             )}
@@ -193,7 +195,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
 
           <section className={wide ? "min-h-0 overflow-y-auto bg-panel px-6 py-5" : "px-4 py-3"}>
             <div className="mb-2 flex items-center gap-2">
-              <h3 className="text-sm font-semibold">Source</h3>
+              <h3 className="mono text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--accent)]">Source</h3>
               <span className="truncate text-xs text-muted">{doc.filename}</span>
               <div className="ml-auto flex items-center gap-1 text-xs">
                 <Button className="!px-2 !py-0.5" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Previous page">‹</Button>
@@ -212,13 +214,13 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
               </blockquote>
             )}
             {!f.evidence.excerpt && <p className="mb-2 text-xs text-muted">No excerpt: the value was not found in the document. Browse the pages to confirm.</p>}
-            <div className="relative overflow-hidden border border-line bg-white">
+            <div className="relative overflow-hidden rounded-sm border border-line bg-white shadow-[0_20px_50px_-20px_rgba(0,0,0,.8)] ring-8 ring-[#09090b]">
               {!imgLoaded && <div className="absolute inset-0 flex items-center justify-center text-muted"><Spinner /></div>}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={imgSrc} alt={`Page ${page} of ${doc.filename}`}
                 className="block w-full" onLoad={() => setLoadedSrc(imgSrc)} />
               {imgLoaded && boxes.map((b, i) => (
-                <span key={i} data-testid="highlight-box" className="pulse-once pointer-events-none absolute rounded-sm bg-hl ring-1 ring-gold"
+                <span key={i} data-testid="highlight-box" className="pulse-once pointer-events-none absolute rounded-sm bg-[rgba(255,176,0,.35)] shadow-[0_0_12px_rgba(255,176,0,.8)] ring-1 ring-[#ffb000]"
                   style={{ left: `${b.x * 100 - 0.3}%`, top: `${b.y * 100 - 0.2}%`, width: `${b.w * 100 + 0.6}%`, height: `${b.h * 100 + 0.4}%` }} />
               ))}
             </div>

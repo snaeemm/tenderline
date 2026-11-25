@@ -13,6 +13,7 @@ import ReviewQueue from "@/components/ReviewQueue";
 import AskTab from "@/components/AskTab";
 import Overview from "@/components/Overview";
 import ReviewFlow from "@/components/ReviewFlow";
+import { avatarColor } from "@/lib/issues";
 import { ErrorBox, Spinner } from "@/components/ui";
 
 const DERIVED_TO_FIELD: Record<string, string> = { calc_vat: "vat_amount_aed", calc_total: "total_price_aed" };
@@ -32,6 +33,7 @@ function Workspace() {
   const [rev, setRev] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [flowStart, setFlowStart] = useState(0);
+  const [focusDoc, setFocusDoc] = useState<string | null>(null);
 
   const load = useCallback(() => {
     if (!id) return Promise.resolve();
@@ -138,13 +140,13 @@ function Workspace() {
         {tab === "overview" && (
           <Overview matrix={matrix} queue={queue} onApproveAll={approveAll} onBrief={() => setTab("brief")}
             onReview={(q) => { setFlowStart(Math.max(0, activeQueue.findIndex((x) => x === q))); setTab("review"); }}
-            onCompare={(docId) => { setTab("compare"); const c = matrix.columns.findIndex((x) => x.document_id === docId); if (c >= 0) setPos({ r: 0, c }); }} />
+            onCompare={(docId) => { setTab("compare"); setFocusDoc(docId); const c = matrix.columns.findIndex((x) => x.document_id === docId); if (c >= 0) setPos({ r: 0, c }); }} />
         )}
         {tab === "compare" && (
           <>
-            <ReviewQueue items={queue} onSelect={selectQueue} activeKey={drawer ? `${drawer.docId}:${drawer.field}` : null} />
-            <ComparisonGrid matrix={matrix} pos={pos} setPos={setPos} onOpen={open} onApproveVerified={approveVerified} />
-            {drawer && <EvidenceDrawer key={`${drawer.docId}`} docId={drawer.docId} field={drawer.field} tenderId={tender.id}
+            <ReviewQueue items={queue} colorOf={(d) => avatarColor(Math.max(0, matrix.columns.findIndex((x) => x.document_id === d)))} onSelect={selectQueue} activeKey={drawer ? `${drawer.docId}:${drawer.field}` : null} />
+            <ComparisonGrid focusDoc={focusDoc} matrix={matrix} pos={pos} setPos={setPos} onOpen={open} onApproveVerified={approveVerified} />
+            {drawer && <EvidenceDrawer key={`${drawer.docId}`} color={avatarColor(Math.max(0, matrix.columns.findIndex((x) => x.document_id === drawer.docId)))} docId={drawer.docId} field={drawer.field} tenderId={tender.id}
               refreshKey={rev} onClose={() => setDrawer(null)} onChanged={changed} />}
           </>
         )}

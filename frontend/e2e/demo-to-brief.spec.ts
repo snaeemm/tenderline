@@ -20,7 +20,7 @@ test("open demo through exporting a reviewed brief", async ({ page }) => {
   await page.getByTestId("tab-compare").click();
   const grid = page.getByTestId("comparison-grid");
   await expect(grid).toContainText("Falcon Fleet Services LLC");
-  await expect(grid).toContainText("Not like-for-like");
+  await expect(grid).toContainText("Scope gap");
   await expect(grid).toContainText("Bid says 117,000.00"); // Gulf Axle VAT mismatch
   await expect(page.getByTestId("review-queue")).toContainText("VAT");
   if (shots) await page.screenshot({ path: `${shots}/1-comparison.png` });
