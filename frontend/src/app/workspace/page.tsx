@@ -116,12 +116,10 @@ function Workspace() {
         <div className="flex items-baseline gap-3">
           <Link href="/" className="text-sm text-muted hover:text-ink">Workspaces /</Link>
           <h1 className="truncate text-2xl font-semibold uppercase" data-testid="tender-name">{tender.name}</h1>
+          {precomputed && <span className="shrink-0 rounded-full bg-warn-soft px-2 py-0.5 text-xs font-medium text-warn"
+            title="Demo values were extracted earlier and saved, so the demo works offline. Use “Re-read with model” to run the local model again.">Saved demo data</span>}
         </div>
-        {precomputed && (
-          <p className="mt-1 text-xs text-muted">
-            Demo values were extracted earlier and saved, so the demo works offline. Use “Re-read with model” to run the local model again.
-          </p>
-        )}
+
         <nav className="mt-2 flex gap-5" role="tablist">
           {tabs.map(([k, label]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} data-testid={`tab-${k}`}

@@ -39,8 +39,7 @@ export default function Home() {
             <p className="text-sm font-semibold text-signal">Supplier bid review</p>
             <h1 className="mt-2 text-5xl font-bold uppercase leading-[0.95]">Every figure,<br />back to its page.</h1>
             <p className="mt-4 max-w-md text-muted">
-              Tenderline reads supplier bids, checks the arithmetic and shows you exactly where each number came from.
-              You make the calls; it keeps the record.
+              Read bids, check the maths, see the source. You decide.
             </p>
             <div className="mt-6 flex gap-2">
               <Button variant="primary" data-testid="open-demo" onClick={() => openDemo(false)} disabled={!!busy} className="!px-5 !py-2.5 text-base">
@@ -50,7 +49,7 @@ export default function Home() {
                 {busy === "reset" && <Spinner />} Reset demo
               </Button>
             </div>
-            <p className="mt-3 text-xs text-muted">Demo: a fictional bus depot maintenance tender with three bids, each hiding a different problem.</p>
+            <p className="mt-3 text-xs text-muted">Demo: 3 fictional bids, 3 hidden problems.</p>
           </div>
           <RouteArt className="fade-in w-full max-w-[520px] justify-self-end" />
         </div>

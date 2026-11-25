@@ -1,5 +1,6 @@
 "use client";
 import type { QueueItem } from "@/lib/api";
+import { issueOf } from "@/lib/issues";
 
 export default function ReviewQueue({ items, onSelect, activeKey }:
   { items: QueueItem[]; onSelect: (i: QueueItem) => void; activeKey: string | null }) {
@@ -12,8 +13,9 @@ export default function ReviewQueue({ items, onSelect, activeKey }:
       <li key={`${i.document_id}:${i.field}:${i.code}:${k}`}>
         <button data-queue-item onClick={() => onSelect(i)}
           className={`w-full border-l-[3px] px-4 py-2.5 text-left hover:bg-panel ${bar} ${active ? "bg-brand-soft" : ""} ${i.resolved ? "text-muted" : ""}`}>
-          <div className="text-xs font-semibold">{i.supplier}{i.page ? <span className="font-normal text-muted"> · p.{i.page}</span> : null}</div>
-          <div className="mt-0.5 text-[13px] leading-snug">{i.message}</div>
+          {(() => { const it = issueOf(i.code); return (
+            <div className={`flex items-center gap-1.5 text-sm font-semibold ${i.resolved ? "" : i.severity === "critical" ? "text-crit" : "text-warn"}`}><it.icon size={14} />{it.title}</div>); })()}
+          <div className="mt-0.5 text-xs text-muted" title={i.message}>{i.supplier.replace(/ LLC$/, "")}{i.page ? ` · p.${i.page}` : ""}</div>
         </button>
       </li>
     );
@@ -22,7 +24,7 @@ export default function ReviewQueue({ items, onSelect, activeKey }:
     <aside aria-label="Items to review" className="flex w-80 shrink-0 flex-col border-r border-line bg-surface">
       <div className="border-b border-line px-4 py-2.5">
         <h2 className="font-semibold">To review <span className="font-normal text-muted">({open.length})</span></h2>
-        <p className="text-xs text-muted">Red: must resolve. Amber: worth checking.</p>
+        
       </div>
       <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto" data-testid="review-queue">
         {open.map(row)}

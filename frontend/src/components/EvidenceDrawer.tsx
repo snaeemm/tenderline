@@ -144,7 +144,7 @@ export default function EvidenceDrawer({ docId, field, tenderId, onClose, onChan
             </div>
             <p className="text-sm text-muted">
               {f.corrected ? `Corrected by ${f.reviewed_by}. The bid itself says: ${f.raw_value ?? "nothing"}.`
-                : rejected ? "" : STATUS_TEXT[f.status] ?? f.status}
+                : rejected || (wide && f.effective == null) ? "" : STATUS_TEXT[f.status] ?? f.status}
               {f.approved ? " Approved for the brief." : ""}
             </p>
             {!f.corrected && f.flags.length > 0 && <p className="text-sm text-crit">{flagText(f.flags)}</p>}

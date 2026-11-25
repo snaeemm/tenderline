@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { QueueItem } from "@/lib/api";
 import EvidenceDrawer from "./EvidenceDrawer";
 import { Button } from "./ui";
+import { issueOf } from "@/lib/issues";
 
 /** Guided, one-item-at-a-time review of everything flagged. */
 export default function ReviewFlow({ tenderId, items, startAt = 0, onExit, onChanged, refreshKey }: {
@@ -67,12 +68,12 @@ export default function ReviewFlow({ tenderId, items, startAt = 0, onExit, onCha
             onActed={(a) => { setHandled((h) => ({ ...h, [i]: a })); setTimeout(() => go(i + 1), 450); }}
             top={
               <div className={`border-b border-line px-6 py-5 ${item.severity === "critical" ? "bg-crit-soft" : "bg-warn-soft"}`}>
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted">{item.supplier}{item.page ? ` · page ${item.page}` : ""}</div>
-                <p className={`mt-1 text-lg font-medium leading-snug ${item.severity === "critical" ? "text-crit" : "text-warn"}`}>{item.message}</p>
-                <p className="mt-2 text-sm text-muted">
-                  {item.field ? "Check the highlighted page, then approve what the bid says or correct it. Either way it is logged."
-                    : "This applies to the whole document. Note it, then move on; it will appear in the brief."}
-                </p>
+                <div className="text-xs font-semibold uppercase tracking-wide text-muted">{item.supplier}{item.page ? ` · p.${item.page}` : ""}</div>
+                {(() => { const it = issueOf(item.code); return (
+                  <h3 className={`mt-1 flex items-center gap-2 text-3xl font-semibold uppercase ${item.severity === "critical" ? "text-crit" : "text-warn"}`}>
+                    <it.icon size={26} /> {it.title}
+                  </h3>); })()}
+                <p className="mt-1 text-sm text-muted">{item.message}</p>
               </div>
             } />
         </div>
