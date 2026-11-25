@@ -1,0 +1,23 @@
+# Ollama runs natively on the host (Docker on macOS has no GPU access).
+services:
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    ports: ["8000:8000"]
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b-instruct}
+      EMBED_MODEL: ${EMBED_MODEL:-nomic-embed-text}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      CORS_ORIGINS: http://localhost:3000
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["fbr-data:/data"]   # SQLite, uploads, Chroma: survives restarts
+    restart: unless-stopped
+  frontend:
+    build: { context: ./frontend, args: { NEXT_PUBLIC_API_URL: http://localhost:8000 } }
+    ports: ["3000:3000"]
+    depends_on: [backend]
+    restart: unless-stopped
+volumes:
+  fbr-data:

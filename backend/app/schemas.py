@@ -13,7 +13,7 @@ from decimal import Decimal
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 # --------------------------------------------------------------------------- LLM layer
 
@@ -91,6 +91,19 @@ class ExtractedField(BaseModel):
     evidence: Evidence = Field(default_factory=Evidence)
     flags: list[str] = Field(default_factory=list)
     note: str | None = None
+    # --- reviewer layer (never written by the model) ---
+    reviewer_value: str | int | Decimal | None = None
+    corrected: bool = False          # reviewer_value is authoritative (may be None = "confirmed not stated")
+    approved: bool = False           # reviewer approved this fact for use in the brief
+    reviewed_by: str | None = None
+    reviewed_at: str | None = None
+
+    @computed_field
+    @property
+    def effective(self) -> str | int | Decimal | None:
+        if self.corrected:
+            return self.reviewer_value
+        return self.value if self.status in ("found", "ambiguous") else None
 
 
 class Amount(BaseModel):
@@ -100,6 +113,7 @@ class Amount(BaseModel):
     calculated: Decimal | None = None           # deterministic Python (Decimal)
     reviewer_corrected: Decimal | None = None   # set only by a human reviewer (Phase 3)
 
+    @computed_field
     @property
     def effective(self) -> Decimal | None:
         if self.reviewer_corrected is not None:
@@ -133,6 +147,7 @@ class BidExtraction(BaseModel):
     fields: dict[str, ExtractedField]
     amounts: dict[str, Amount]
     issues: list[Issue] = Field(default_factory=list)
+    doc_issues: list[Issue] = Field(default_factory=list)  # document-level, not recomputed
     injection_findings: list[InjectionFinding] = Field(default_factory=list)
 
 
@@ -154,3 +169,22 @@ FIELD_LABELS: dict[str, str] = {
     "total_price_aed": "Total (AED, incl. VAT)",
 }
 assert set(FIELD_LABELS) == set(LLMBidExtraction.model_fields)
+
+
+class TenderRequirements(BaseModel):
+    """Requirements the bids are checked against (read from the tender brief)."""
+
+    bus_count: int = 120
+    emergency_response_hours: int = 2
+    min_workmanship_warranty_months: int = 12
+    vat_rate_percent: Decimal = Decimal("5")
+    required_scope: list[str] = Field(default_factory=lambda: ["preventive_maintenance", "emergency_callouts", "spare_parts"])
+    evidence: dict[str, Evidence] = Field(default_factory=dict)
+    source: str = "default"
+
+
+class LLMTenderExtraction(BaseModel):
+    bus_count: RawField = Field(description="Total number of buses in the fleet to be maintained.")
+    emergency_response_hours: RawField = Field(description="Maximum emergency attendance time in hours.")
+    min_workmanship_warranty_months: RawField = Field(description="Minimum workmanship warranty in months.")
+    vat_rate_percent: RawField = Field(description="VAT rate in percent.")

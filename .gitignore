@@ -8,3 +8,7 @@ node_modules/
 backend/var/
 .env
 .DS_Store
+frontend/test-results/
+frontend/playwright-report/
+frontend/out/
+frontend/tsconfig.tsbuildinfo

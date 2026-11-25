@@ -10,9 +10,13 @@ dependencies = [
   "rapidfuzz>=3.9",
   "langchain-core>=0.3",
   "langchain-ollama>=0.2",
-  "langchain-community>=0.3",
   "langchain-text-splitters>=0.3",
   "python-dotenv>=1.0",
+  "fastapi>=0.165.0",
+  "uvicorn[standard]>=0.54.0",
+  "python-multipart>=0.0.34",
+  "httpx>=0.28.1",
+  "langchain-chroma>=1.2.0",
 ]
 [project.optional-dependencies]
 aws = ["langchain-aws>=0.2"]

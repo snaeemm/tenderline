@@ -1,0 +1,38 @@
+{
+  "bus_count": 120,
+  "emergency_response_hours": 2,
+  "min_workmanship_warranty_months": 12,
+  "vat_rate_percent": "5",
+  "required_scope": [
+    "preventive_maintenance",
+    "emergency_callouts",
+    "spare_parts"
+  ],
+  "evidence": {
+    "bus_count": {
+      "page": 1,
+      "excerpt": "covering a fleet of 120 buses (96 diesel and 24 electric) based at the depot.",
+      "citation": "verified",
+      "match_score": 100.0
+    },
+    "emergency_response_hours": {
+      "page": 2,
+      "excerpt": "a technician shall attend within 2 hours of a call-out, 24 hours a day.",
+      "citation": "wrong_page",
+      "match_score": 100.0
+    },
+    "min_workmanship_warranty_months": {
+      "page": 2,
+      "excerpt": "workmanship warranty of not less than 12 months and a warranty on supplied spare parts.",
+      "citation": "wrong_page",
+      "match_score": 100.0
+    },
+    "vat_rate_percent": {
+      "page": 2,
+      "excerpt": "UAE VAT at 5% shown separately, and a total including VAT.",
+      "citation": "verified",
+      "match_score": 100.0
+    }
+  },
+  "source": "llm"
+}

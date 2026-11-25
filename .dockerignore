@@ -1,0 +1,4 @@
+backend/.venv
+backend/var
+**/__pycache__
+frontend

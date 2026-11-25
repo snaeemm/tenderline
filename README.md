@@ -1,26 +1,68 @@
 # Fleet Bid Review
 
-Portfolio prototype for reviewing supplier bids for a bus depot maintenance package.
+Evidence-backed review of supplier bids for a (fictional) bus depot maintenance package: extract bid facts with page
+citations, compare suppliers on a like-for-like scope, correct values with an audit trail, and export a reviewed brief.
 
-> **Independent portfolio project.** Inspired by public descriptions of Dubai RTA's procurement workflow.
-> All suppliers, bid documents, figures and evaluation criteria are **fictional**. Not commissioned by,
-> endorsed by, or used by Dubai RTA.
+> **Independent portfolio project.** Inspired by public descriptions of Dubai RTA's procurement workflow
+> ([bid documents](https://www.rta.ae/wps/portal/rta/ae/home/about-rta/contractors-suppliers/obtaining-bid-documents),
+> [vendor guide](https://www.rta.ae/links/bids/Vendor_Guide_en.pdf)). All suppliers, bid documents, figures and evaluation
+> criteria are **fictional**. Not commissioned, endorsed or used by Dubai RTA. Supplier communications and award decisions
+> always stay with the human reviewer.
 
-## Status
-Phase 1 (synthetic data + extraction) complete. Phases 2-7 pending.
+**Stack:** Next.js 16 + TypeScript + Tailwind · FastAPI + Pydantic · LangChain (LCEL, structured output, Chroma retrieval)
+· SQLite · Ollama (`qwen2.5:7b-instruct`, `nomic-embed-text`) · pdfplumber / pypdfium2 · Docker Compose · Playwright · GitHub Actions.
 
-## Local setup (Phase 1)
-Prereqs: [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com) running natively.
+## Quick start (Docker)
+Prereqs: Docker Desktop, [Ollama](https://ollama.com) running **natively** (Docker on macOS has no GPU access).
 
 ```bash
 ollama pull qwen2.5:7b-instruct
 ollama pull nomic-embed-text
+ollama serve            # if not already running as the desktop app
+cp .env.example .env    # optional: change OLLAMA_MODEL etc.
+docker compose up --build
+```
+Open http://localhost:3000 → **Open demo workspace**. API docs: http://localhost:8000/docs.
+Data (SQLite, uploads, vector store) lives in the `fbr-data` volume and survives restarts (`docker compose down -v` wipes it).
+
+## Local development (no Docker)
+Prereqs: [uv](https://docs.astral.sh/uv/), Node 22+.
+```bash
+# backend
 cd backend
 uv sync
-uv run python scripts/generate_samples.py   # writes data/samples/*.pdf
-uv run pytest -q                            # unit tests, LLM mocked, no Ollama needed
-uv run python scripts/extract_samples.py    # live extraction -> data/precomputed/*.json
+uv run python scripts/generate_samples.py          # (re)creates data/samples/*.pdf (committed already)
+uv run uvicorn app.main:app --port 8000 --reload
+# frontend (new terminal)
+cd frontend
+npm install
+npm run dev                                        # http://localhost:3000
 ```
 
-Environment variables: `LLM_PROVIDER` (ollama|bedrock), `OLLAMA_MODEL` (default `qwen2.5:7b-instruct`),
-`OLLAMA_BASE_URL`, `EMBED_MODEL`, `LANGSMITH_TRACING` (default false).
+## Tests and evaluation
+```bash
+cd backend && uv run pytest -q                     # unit + API tests, LLM mocked, no Ollama needed
+cd frontend && npx playwright install chromium && npx playwright test   # needs API + web running
+cd backend && uv run python scripts/eval_extraction.py   # live: extraction accuracy over 3 seeds (~6 min)
+cd backend && uv run python scripts/eval_ask.py          # live: retrieval Q&A evaluation
+cd backend && uv run python scripts/extract_samples.py   # live: refresh precomputed demo results
+```
+
+## Configuration
+| Variable | Default | Notes |
+|---|---|---|
+| `LLM_PROVIDER` | `ollama` | `bedrock` switches to ChatBedrock / BedrockEmbeddings (`uv sync --extra aws`) |
+| `OLLAMA_MODEL` | `qwen2.5:7b-instruct` | any local chat model with JSON-schema output |
+| `EMBED_MODEL` | `nomic-embed-text` | |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Compose uses `host.docker.internal` |
+| `LANGSMITH_TRACING` / `LANGSMITH_API_KEY` | `false` | optional tracing (free tier) |
+| `DATA_DIR` | `backend/var` | SQLite, uploads, Chroma |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | baked into the frontend at build time |
+
+## Docs
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, every LangChain piece used, design principles
+- [docs/COMPARISON_RULES.md](docs/COMPARISON_RULES.md): issue and comparability rules
+- [docs/EVALUATION.md](docs/EVALUATION.md): measured accuracy, citation validity, latency, failure cases
+- [docs/DEMO.md](docs/DEMO.md): two-minute walkthrough
+- [docs/AWS_ARCHITECTURE.md](docs/AWS_ARCHITECTURE.md): proposed deployment and cost (not deployed)
+- [docs/HANDOFF.md](docs/HANDOFF.md): implemented vs measured vs proposed

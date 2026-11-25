@@ -1,0 +1,140 @@
+{
+ "summary": {
+  "answers": 12,
+  "answer_correct": 12,
+  "citation_correct": 10,
+  "all_quotes_verified": 9,
+  "latency_ms_per_question": [
+   23638,
+   18453,
+   11174,
+   9602
+  ]
+ },
+ "rows": [
+  {
+   "q": "Which bids cover emergency call-outs, an",
+   "supplier": "Falcon",
+   "answer_ok": true,
+   "cite_ok": true,
+   "all_quotes_verified": true,
+   "answer": "Falcon Fleet Services LLC excludes emergency call-outs from their bid. Where required, call-outs can be provided on a time-and-materials bas",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "q": "Which bids cover emergency call-outs, an",
+   "supplier": "Desert",
+   "answer_ok": true,
+   "cite_ok": true,
+   "all_quotes_verified": true,
+   "answer": "Desert Line Mobility Maintenance LLC covers emergency call-outs. According to their bid, emergency call-outs are available 24/7 from their A",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "q": "Which bids cover emergency call-outs, an",
+   "supplier": "Gulf",
+   "answer_ok": true,
+   "cite_ok": false,
+   "all_quotes_verified": false,
+   "answer": "Gulf Axle Technical Services LLC covers emergency call-outs. According to the bid, emergency response time is within 3 hours of a call-out b",
+   "pages": []
+  },
+  {
+   "q": "What warranty does each supplier offer?",
+   "supplier": "Falcon",
+   "answer_ok": true,
+   "cite_ok": false,
+   "all_quotes_verified": false,
+   "answer": "Falcon Fleet Services LLC offers a 12-month workmanship warranty and a 6-month warranty on supplied spare parts.",
+   "pages": []
+  },
+  {
+   "q": "What warranty does each supplier offer?",
+   "supplier": "Desert",
+   "answer_ok": true,
+   "cite_ok": true,
+   "all_quotes_verified": true,
+   "answer": "Not stated in the bid.",
+   "pages": []
+  },
+  {
+   "q": "What warranty does each supplier offer?",
+   "supplier": "Gulf",
+   "answer_ok": true,
+   "cite_ok": true,
+   "all_quotes_verified": true,
+   "answer": "Gulf Axle Technical Services LLC offers a workmanship warranty of 12 months from the completion of each service. Spare parts carry the manuf",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "q": "What is each supplier's emergency respon",
+   "supplier": "Falcon",
+   "answer_ok": true,
+   "cite_ok": true,
+   "all_quotes_verified": true,
+   "answer": "Not stated in the bid. Emergency response time is not applicable (call-outs excluded). ",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "q": "What is each supplier's emergency respon",
+   "supplier": "Desert",
+   "answer_ok": true,
+   "cite_ok": true,
+   "all_quotes_verified": true,
+   "answer": "Emergency response time: our technician will attend within 2 hours of notification.",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "q": "What is each supplier's emergency respon",
+   "supplier": "Gulf",
+   "answer_ok": true,
+   "cite_ok": true,
+   "all_quotes_verified": true,
+   "answer": "Emergency response time: attendance within 3 hours of a call-out between 22:00 and 06:00, and within 2 hours at other times.",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "q": "Does any bid list exclusions?",
+   "supplier": "Falcon",
+   "answer_ok": true,
+   "cite_ok": true,
+   "all_quotes_verified": true,
+   "answer": "Emergency call-outs are excluded from this bid. Where required, call-outs can be provided on a time-and-materials basis at AED 1,450 per cal",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "q": "Does any bid list exclusions?",
+   "supplier": "Desert",
+   "answer_ok": true,
+   "cite_ok": true,
+   "all_quotes_verified": false,
+   "answer": "Not stated in the bid.",
+   "pages": []
+  },
+  {
+   "q": "Does any bid list exclusions?",
+   "supplier": "Gulf",
+   "answer_ok": true,
+   "cite_ok": true,
+   "all_quotes_verified": true,
+   "answer": "Damage caused by accidents or vandalism is excluded.",
+   "pages": [
+    2
+   ]
+  }
+ ]
+}

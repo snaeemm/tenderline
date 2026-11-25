@@ -16,8 +16,12 @@ SAMPLES, OUT = ROOT / "data" / "samples", ROOT / "data" / "precomputed"
 if not ollama_available():
     sys.exit("Ollama is not reachable at OLLAMA_BASE_URL; start it with `ollama serve`.")
 OUT.mkdir(parents=True, exist_ok=True)
+from app.tender import extract_requirements  # noqa: E402
+req = extract_requirements(SAMPLES / "tender_brief.pdf")
+(OUT / "tender_brief.json").write_text(req.model_dump_json(indent=2))
+print("Tender requirements:", req.model_dump(mode="json", exclude={"evidence"}), "evidence for", list(req.evidence))
 for pdf in sorted(SAMPLES.glob("bid_*.pdf")):
-    r = extract_bid(pdf)
+    r = extract_bid(pdf, requirements=req)
     (OUT / f"{pdf.stem}.json").write_text(r.model_dump_json(indent=2))
     print(f"\n=== {pdf.name}  ({r.latency_ms} ms, {r.model})")
     for f in r.fields.values():

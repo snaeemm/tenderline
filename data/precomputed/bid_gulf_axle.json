@@ -4,7 +4,7 @@
   "source": "llm",
   "model": "qwen2.5:7b-instruct",
   "prompt_version": "extraction/v4",
-  "latency_ms": 34897,
+  "latency_ms": 38411,
   "fields": {
     "supplier_name": {
       "name": "supplier_name",
@@ -19,7 +19,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": "Gulf Axle Technical Services LLC"
     },
     "bid_reference": {
       "name": "bid_reference",
@@ -34,7 +40,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": "GATS/0412"
     },
     "covered_bus_count": {
       "name": "covered_bus_count",
@@ -49,7 +61,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": 120
     },
     "preventive_maintenance": {
       "name": "preventive_maintenance",
@@ -64,7 +82,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": "included"
     },
     "emergency_callouts": {
       "name": "emergency_callouts",
@@ -79,7 +103,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": "included"
     },
     "spare_parts": {
       "name": "spare_parts",
@@ -94,7 +124,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": "included"
     },
     "emergency_response_hours": {
       "name": "emergency_response_hours",
@@ -112,7 +148,13 @@
         "multiple_response_times",
         "unparseable_value"
       ],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": null
     },
     "workmanship_warranty_months": {
       "name": "workmanship_warranty_months",
@@ -127,7 +169,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": 12
     },
     "parts_warranty_months": {
       "name": "parts_warranty_months",
@@ -142,7 +190,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": 12
     },
     "exclusions": {
       "name": "exclusions",
@@ -157,7 +211,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": "Damage caused by accidents or vandalism"
     },
     "bid_validity_days": {
       "name": "bid_validity_days",
@@ -172,7 +232,13 @@
         "match_score": 98.9
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": 90
     },
     "base_price_aed": {
       "name": "base_price_aed",
@@ -187,7 +253,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": "2140000.00"
     },
     "vat_rate_percent": {
       "name": "vat_rate_percent",
@@ -202,7 +274,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": "5"
     },
     "vat_amount_aed": {
       "name": "vat_amount_aed",
@@ -217,7 +295,13 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": "117000.00"
     },
     "total_price_aed": {
       "name": "total_price_aed",
@@ -232,24 +316,33 @@
         "match_score": 100.0
       },
       "flags": [],
-      "note": null
+      "note": null,
+      "reviewer_value": null,
+      "corrected": false,
+      "approved": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "effective": "2257000.00"
     }
   },
   "amounts": {
     "base": {
       "declared": "2140000.00",
       "calculated": "2140000.00",
-      "reviewer_corrected": null
+      "reviewer_corrected": null,
+      "effective": "2140000.00"
     },
     "vat": {
       "declared": "117000.00",
       "calculated": "107000.00",
-      "reviewer_corrected": null
+      "reviewer_corrected": null,
+      "effective": "117000.00"
     },
     "total": {
       "declared": "2257000.00",
       "calculated": "2247000.00",
-      "reviewer_corrected": null
+      "reviewer_corrected": null,
+      "effective": "2257000.00"
     }
   },
   "issues": [
@@ -275,5 +368,6 @@
       "page": 1
     }
   ],
+  "doc_issues": [],
   "injection_findings": []
 }

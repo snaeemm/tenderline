@@ -23,7 +23,9 @@ from .pdf_text import PageText, extract_pages
 from .prompts import (COMMERCIAL_TASK, EXTRACTION_PROMPT, EXTRACTION_PROMPT_JSON, EXTRACTION_PROMPT_VERSION,
                       TECHNICAL_TASK)
 from .schemas import (FIELD_LABELS, BidExtraction, CitationStatus, Evidence, ExtractedField, FieldStatus,
-                      Issue, LLMBidExtraction, LLMCommercialExtraction, LLMTechnicalExtraction, RawField)
+                      Issue, LLMBidExtraction, LLMCommercialExtraction, LLMTechnicalExtraction, RawField,
+                      TenderRequirements)
+from .review import recompute
 
 RETRYABLE = (ValidationError, OutputParserException, ValueError)
 SCOPE_FIELDS = ("preventive_maintenance", "emergency_callouts", "spare_parts")
@@ -150,74 +152,36 @@ def _derive_vat_rate(fields: dict[str, ExtractedField]) -> None:
         rate.flags.append("derived_from_vat_excerpt")
 
 
-def _scope_issues(fields: dict[str, ExtractedField]) -> list[Issue]:
-    out: list[Issue] = []
-    for name in SCOPE_FIELDS:
-        f = fields[name]
-        if f.value == "excluded":
-            out.append(Issue(code="SCOPE_EXCLUDED", severity="critical", field=name, page=f.evidence.page,
-                             message=f"{f.label} is excluded; the bid does not price the full tender scope."))
-        elif f.value is None:
-            out.append(Issue(code="SCOPE_UNCLEAR", severity="warning", field=name,
-                             message=f"{f.label}: coverage not clearly stated."))
-    if fields["workmanship_warranty_months"].value is None:
-        out.append(Issue(code="WARRANTY_MISSING", severity="critical", field="workmanship_warranty_months",
-                         message="No workmanship warranty stated (tender clause 4.1 requires >= 12 months)."))
-    elif isinstance(fields["workmanship_warranty_months"].value, int) and fields["workmanship_warranty_months"].value < 12:
-        out.append(Issue(code="WARRANTY_SHORT", severity="warning", field="workmanship_warranty_months",
-                         message="Workmanship warranty below the 12 months required by the tender."))
-    if fields["parts_warranty_months"].value is None:
-        out.append(Issue(code="PARTS_WARRANTY_MISSING", severity="warning", field="parts_warranty_months",
-                         message="No spare-parts warranty stated."))
-    rt = fields["emergency_response_hours"]
-    if fields["emergency_callouts"].value == "included":
-        if rt.status == FieldStatus.ambiguous or "multiple_response_times" in rt.flags:
-            out.append(Issue(code="RESPONSE_TIME_AMBIGUOUS", severity="warning", field=rt.name, page=rt.evidence.page,
-                             message=f"Emergency response time is conditional or unclear: {rt.raw_value!r}."))
-        elif isinstance(rt.value, int) and rt.value > 2:
-            out.append(Issue(code="RESPONSE_TIME_ABOVE_SLA", severity="warning", field=rt.name, page=rt.evidence.page,
-                             message=f"Response time {rt.value}h exceeds the 2h tender requirement."))
-    for f in fields.values():
-        if f.status == FieldStatus.unverified:
-            out.append(Issue(code="UNVERIFIED_VALUE", severity="warning", field=f.name, page=f.evidence.page,
-                             message=f"{f.label}: extracted value rejected or unverified ({', '.join(f.flags)})."))
-    return out
-
-
 def postprocess(raw: LLMBidExtraction, pages: list[PageText], document: str, source: str,
-                model: str | None, latency_ms: int | None) -> BidExtraction:
+                model: str | None, latency_ms: int | None, requirements: TenderRequirements | None = None
+                ) -> BidExtraction:
     inj = injection.scan(pages)
     fields = {name: _process_field(name, getattr(raw, name), pages, inj) for name in FIELD_LABELS}
     _derive_vat_rate(fields)
-
-    def ok(n):  # only verified values feed arithmetic
-        return fields[n].value if fields[n].status in (FieldStatus.found, FieldStatus.ambiguous) else None
-    amounts, money_issues = arithmetic.reconcile(ok("base_price_aed"), ok("vat_rate_percent"),
-                                                 ok("vat_amount_aed"), ok("total_price_aed"))
-    issues = money_issues + _scope_issues(fields)
-    issues += [Issue(code="EMBEDDED_INSTRUCTIONS", severity="critical", page=f.page,
-                     message=f"Bid contains instruction-like text addressed to an automated system (ignored): \"{f.text}\"")
-               for f in inj]
+    doc_issues = [Issue(code="EMBEDDED_INSTRUCTIONS", severity="critical", page=f.page,
+                        message=f"Bid contains instruction-like text addressed to an automated system (ignored): \"{f.text}\"")
+                  for f in inj]
     unreadable = [p.page for p in pages if not p.readable]
     if unreadable:
-        issues.append(Issue(code="UNREADABLE_PAGES", severity="warning",
-                            message=f"No extractable text on page(s) {unreadable}; scanned image? Review manually."))
-    return BidExtraction(document=document, page_count=len(pages), source=source, model=model,
-                         prompt_version=EXTRACTION_PROMPT_VERSION, latency_ms=latency_ms, fields=fields,
-                         amounts=amounts, issues=issues, injection_findings=inj)
+        doc_issues.append(Issue(code="UNREADABLE_PAGES", severity="warning",
+                                message=f"No extractable text on page(s) {unreadable}; scanned image? Review manually."))
+    ext = BidExtraction(document=document, page_count=len(pages), source=source, model=model,
+                        prompt_version=EXTRACTION_PROMPT_VERSION, latency_ms=latency_ms, fields=fields,
+                        amounts={}, doc_issues=doc_issues, injection_findings=inj)
+    return recompute(ext, requirements)
 
 
 def unreadable_result(pages: list[PageText], document: str) -> BidExtraction:
     fields = {n: ExtractedField(name=n, label=l, status=FieldStatus.unreadable) for n, l in FIELD_LABELS.items()}
-    amounts, _ = arithmetic.reconcile(None, None, None, None)
-    return BidExtraction(document=document, page_count=len(pages), source="none", prompt_version=EXTRACTION_PROMPT_VERSION,
-                         fields=fields, amounts=amounts,
-                         issues=[Issue(code="DOCUMENT_UNREADABLE", severity="critical",
-                                       message="No extractable text in document; manual review required.")])
+    ext = BidExtraction(document=document, page_count=len(pages), source="none", prompt_version=EXTRACTION_PROMPT_VERSION,
+                        fields=fields, amounts={},
+                        doc_issues=[Issue(code="DOCUMENT_UNREADABLE", severity="critical",
+                                          message="No extractable text in document; manual review required.")])
+    return recompute(ext)
 
 
 def extract_bid(pdf_path: str | Path, chain: Runnable | None = None, model_name: str | None = None,
-                source: str = "llm") -> BidExtraction:
+                source: str = "llm", requirements: TenderRequirements | None = None) -> BidExtraction:
     pdf_path = Path(pdf_path)
     pages = extract_pages(pdf_path)
     if not any(p.readable for p in pages):
@@ -231,4 +195,4 @@ def extract_bid(pdf_path: str | Path, chain: Runnable | None = None, model_name:
     t0 = time.perf_counter()
     raw = chain.invoke({"document": render_document(pages), "document_name": pdf_path.name})
     latency = int((time.perf_counter() - t0) * 1000)
-    return postprocess(_ensure_model(raw), pages, pdf_path.name, source, model_name, latency)
+    return postprocess(_ensure_model(raw), pages, pdf_path.name, source, model_name, latency, requirements)
