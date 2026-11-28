@@ -38,4 +38,6 @@ Independent portfolio prototype. Fictional suppliers and data. Not commissioned,
 - Deployed it serverless on AWS with AWS CDK (TypeScript): a Lambda container image (ECR, arm64) behind API Gateway, with SQLite state persisted to S3, least-privilege IAM, CloudWatch Logs, a $5 AWS Budgets alarm and one-command teardown, plus a config switch from Ollama to Amazon Bedrock via LangChain.
 - Delivered evidence review with page highlighting, an audit-logged correction workflow and a brief limited to approved facts with hallucination guards. Covered by 49 pytest tests, a Playwright end-to-end test and a GitHub Actions workflow.
 
-**Skills:** Python, TypeScript, Next.js, React, FastAPI, Pydantic, LangChain (LCEL, structured output, retrievers), Ollama, Chroma, RAG, LLM evaluation, prompt-injection defence, SQLite, pdfplumber, Docker Compose, Playwright, pytest, GitHub Actions, Tailwind CSS, AWS (Lambda, API Gateway, S3, ECR, IAM, CloudWatch, Budgets), AWS CDK, Infrastructure as Code, Serverless, Amazon Bedrock, Mangum
+**Skills:** Python, TypeScript, Next.js, React, FastAPI, Pydantic, LangChain (LCEL, structured output, retrievers), Ollama, Chroma, RAG, LLM evaluation, prompt-injection defence, SQLite, pdfplumber, Docker Compose, Playwright, pytest, GitHub Actions, Tailwind CSS, AWS (Lambda, API Gateway, S3, ECR, IAM, CloudWatch, Budgets), AWS CDK, Infrastructure as Code, Serverless, Mangum
+
+Leave CloudFront and Amazon Bedrock off the resume until the AWS account is verified and both run live.

@@ -70,7 +70,7 @@ export default function BriefTab({ tenderId, llmAvailable }: { tenderId: string;
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="primary" disabled={!!busy || !llmAvailable} onClick={() => generate(true)} data-testid="generate-brief-llm"
-              title={llmAvailable ? "Draft with the local model" : "Local model offline; use the template"}>
+              title={llmAvailable ? "Draft with the AI model" : "AI model offline; use the template"}>
               {busy === "llm" ? <Spinner /> : <Sparkles size={15} />} Draft with AI
             </Button>
             <Button disabled={!!busy} onClick={() => generate(false)} data-testid="generate-brief">
@@ -82,7 +82,7 @@ export default function BriefTab({ tenderId, llmAvailable }: { tenderId: string;
 
       <div className="mx-auto grid max-w-6xl gap-6 px-6 py-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
-          {busy === "llm" && <p className="flex items-center gap-2 text-sm text-[var(--accent)]"><Spinner /> Drafting with the local model, typically 30 to 90 seconds…</p>}
+          {busy === "llm" && <p className="flex items-center gap-2 text-sm text-[var(--accent)]"><Spinner /> Drafting with the AI model, typically 30 to 90 seconds…</p>}
           {err && <ErrorBox error={err} />}
           {warnings.length > 0 && (
             <div role="alert" className="flex gap-3 rounded-lg border border-crit/30 bg-crit-soft p-4 text-sm text-crit">
