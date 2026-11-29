@@ -3,6 +3,9 @@
 Evidence-backed review of supplier bids for a (fictional) bus depot maintenance package: extract bid facts with page
 citations, compare suppliers on a like-for-like scope, correct values with an audit trail, and export a reviewed brief.
 
+**▶ [Watch the 2-minute walkthrough](https://github.com/snaeemm/tenderline/releases/download/v1.0/tenderline-walkthrough.mp4)** · **[Try it live on AWS](https://6m8civ987f.execute-api.eu-north-1.amazonaws.com)**
+
+
 > **Independent portfolio project.** Inspired by public descriptions of Dubai RTA's procurement workflow
 > ([bid documents](https://www.rta.ae/wps/portal/rta/ae/home/about-rta/contractors-suppliers/obtaining-bid-documents),
 > [vendor guide](https://www.rta.ae/links/bids/Vendor_Guide_en.pdf)). All suppliers, bid documents, figures and evaluation
