@@ -14,3 +14,4 @@ frontend/out/
 frontend/tsconfig.tsbuildinfo
 backend/static/*
 !backend/static/.gitkeep
+media/
