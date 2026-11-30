@@ -3,7 +3,9 @@
 Evidence-backed review of supplier bids for a (fictional) bus depot maintenance package: extract bid facts with page
 citations, compare suppliers on a like-for-like scope, correct values with an audit trail, and export a reviewed brief.
 
-**▶ [Watch the 4-minute walkthrough (app + AWS Lambda & EC2, LangChain, CI)](https://github.com/snaeemm/tenderline/releases/download/v1.0/tenderline-walkthrough.mp4)** · **[Try it live on AWS](https://6m8civ987f.execute-api.eu-north-1.amazonaws.com)**
+[![Walkthrough video: click to play (4 min, narrated)](docs/walkthrough-thumb.jpg)](https://github.com/snaeemm/tenderline/releases/download/v1.0/tenderline-walkthrough.mp4)
+
+**▶ [Watch the 4-minute walkthrough](https://github.com/snaeemm/tenderline/releases/download/v1.0/tenderline-walkthrough.mp4)** (the app, then AWS Lambda & EC2, LangChain, evaluation and CI) · **[Try it live on AWS](https://6m8civ987f.execute-api.eu-north-1.amazonaws.com)**
 
 
 > **Independent portfolio project.** Inspired by public descriptions of Dubai RTA's procurement workflow
@@ -14,6 +16,25 @@ citations, compare suppliers on a like-for-like scope, correct values with an au
 
 **Stack:** Next.js 16 + TypeScript + Tailwind · FastAPI + Pydantic · LangChain (LCEL, structured output, Chroma retrieval)
 · SQLite · Ollama (`qwen2.5:7b-instruct`, `nomic-embed-text`) · pdfplumber / pypdfium2 · Docker Compose · Playwright · GitHub Actions.
+
+**AWS:** Lambda (container image on ECR, arm64) behind API Gateway, state in S3, IAM, CloudWatch, a $5 AWS Budgets alarm,
+all defined in AWS CDK (TypeScript). The same image also runs on EC2 (t4g.small, Docker, SSM, no SSH keys) as a second
+CDK stack. LLM provider switch from Ollama to Amazon Bedrock (`ChatBedrockConverse`).
+
+## Deployment on AWS
+| Target | What | Status |
+|---|---|---|
+| **Lambda** (primary) | API Gateway → Lambda container (FastAPI via Mangum, serves the static Next.js export) → S3 state | Live: https://6m8civ987f.execute-api.eu-north-1.amazonaws.com |
+| **EC2** (comparison) | Same image on one t4g.small, Docker from user data, image pulled from ECR with an instance role | Deployed for demonstration; destroyed after use to save credits |
+| CloudFront + Bedrock | CDN in front of S3/API; managed LLM | Written in CDK; waiting on AWS account verification |
+
+```bash
+AWS_PROFILE=... AWS_REGION=eu-north-1 USE_CDN=false BUDGET_EMAIL=you@example.com ./scripts/deploy-aws.sh   # Lambda stack
+cd infra && npx cdk deploy TenderlineEc2                                                             # optional EC2 stack
+AWS_PROFILE=... AWS_REGION=eu-north-1 ./scripts/teardown-aws.sh                                     # remove everything
+```
+Why Lambda is primary: about $0 when idle and it scales per request; EC2 is always on but has no cold starts and no
+30 s API Gateway limit. Details, costs and trade-offs: [docs/AWS_ARCHITECTURE.md](docs/AWS_ARCHITECTURE.md).
 
 ## Quick start (Docker)
 Prereqs: Docker Desktop, [Ollama](https://ollama.com) running **natively** (Docker on macOS has no GPU access).
