@@ -15,3 +15,4 @@ frontend/tsconfig.tsbuildinfo
 backend/static/*
 !backend/static/.gitkeep
 media/
+infra/cdk.context.json

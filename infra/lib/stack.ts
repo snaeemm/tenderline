@@ -33,7 +33,7 @@ export class TenderlineStack extends Stack {
     });
 
     const fn = new lambda.DockerImageFunction(this, "Api", {
-      code: lambda.DockerImageCode.fromImageAsset(root, { file: "backend/Dockerfile.lambda", platform: Platform.LINUX_ARM64, exclude: ["frontend", "infra", "**/.venv", "backend/var", "**/node_modules", ".git"] }),
+      code: lambda.DockerImageCode.fromImageAsset(root, { file: "backend/Dockerfile.lambda", platform: Platform.LINUX_ARM64, exclude: ["frontend", "infra", "**/.venv", "backend/var", "**/node_modules", ".git", "media"] }),
       architecture: lambda.Architecture.ARM_64,
       memorySize: 1536, timeout: Duration.seconds(180),
       // New accounts have a 10-concurrency limit, so reserved concurrency is not allowed; low-traffic demo.

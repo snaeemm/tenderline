@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Remove everything Tenderline created in AWS. Usage: AWS_PROFILE=tenderline ./scripts/teardown-aws.sh [--all]
+#   EC2 only: (cd infra && npx cdk destroy TenderlineEc2 --force)
 #   --all also removes the CDK bootstrap stack (its S3 bucket + ECR repo) so nothing is left behind.
 set -euo pipefail
 cd "$(dirname "$0")/../infra"
 : "${AWS_PROFILE:?set AWS_PROFILE}"
 export AWS_REGION="${AWS_REGION:-us-east-1}" CDK_DEFAULT_REGION="${AWS_REGION:-us-east-1}"
 export CDK_DEFAULT_ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
+npx cdk destroy TenderlineEc2 --force --profile "$AWS_PROFILE" || true   # optional EC2 server, if deployed
 npx cdk destroy Tenderline --force --profile "$AWS_PROFILE"   # bucket objects auto-deleted
 
 if [[ "${1:-}" == "--all" ]]; then

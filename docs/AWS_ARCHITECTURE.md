@@ -9,6 +9,14 @@ What happened on a brand-new Free-plan account (worth knowing before you deploy)
 - **CloudFront** and **Bedrock** are blocked until AWS verifies the account. Deployed with `USE_CDN=false`, where the Lambda serves the static export itself. The Lambda calls Bedrock in us-east-1 (`BEDROCK_REGION`); until verification it returns a 503 and the template brief is used.
 - After verification: `USE_CDN=true` (the default) redeploys with CloudFront + S3 OAC.
 
+## Second target: EC2 (`TenderlineEc2` stack)
+The same container image also runs on one EC2 instance (`infra/lib/ec2-stack.ts`): t4g.small (arm64, free-tier eligible),
+Amazon Linux 2023, Docker started from user data, image pulled from ECR with an IAM instance role, port 80 only,
+no SSH key (Systems Manager Session Manager), IMDSv2 required, encrypted EBS. State lives on the instance.
+Deploy: `cd infra && npx cdk deploy TenderlineEc2`. Destroy: `npx cdk destroy TenderlineEc2`.
+Trade-off: Lambda costs ~$0 when idle and scales on its own; EC2 is always on (bills hourly outside the free tier)
+but has no cold starts, no 30 s API Gateway limit and keeps state on local disk. For this demo Lambda is the primary.
+
 ## Target (cheapest viable)
 ```
 CloudFront ── S3 (private, OAC): Next.js static export (STATIC_EXPORT=1 → out/)
